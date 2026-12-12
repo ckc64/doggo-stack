@@ -80,6 +80,7 @@ Status values used below:
 | TD-51 | M3b as eleven stories: one unattended run for each session, the guard's refusal checked in each permission mode, a record for every run, the agent commits and the CLI checks, and the mode offered last. | Decided. The founder approved the stories on 2026-12-11. |
 | TD-52 | Details settled while building M3b: when and how the preconditions of an unattended run are checked, the hook integrity check, `doctor --unattended`, the run record, the guard in an unattended run, the permission modes, the commit authorisation and its check, and the skills in an unattended run. | Decided |
 | TD-53 | M4 as twelve stories: DOGGO Stack built through its own loop first, the install kept out of a project's linter and formatter, commands that run as printed, the handover of TD-06, `update` and what it removes and migrates, a second project, the README, and what use showed. | Decided. The founder approved the stories on 2026-12-12. |
+| TD-54 | Details settled while building M4: how this repository runs its own install. | Decided |
 
 ---
 
@@ -1716,6 +1717,24 @@ None ships in v0.1, and TD-16 stands: an integration is an optional descriptor. 
 
 **Cost.** Twelve stories, about half of them small. The estimate stays at 5 to 10 days of use.
 
+<a id="td-54"></a>
+## TD-54. Details settled while building M4
+
+**Origin.** As in the milestones before it (TD-44, TD-47, TD-50, TD-52), building M4 settles points that the plan and the stories left open. The list grows story by story.
+
+**Decision.**
+
+1. **This repository's gates are `typecheck`, `lint` and `test`** (S-045). `init` proposed the last two, and the type check was added. A story's own tests run through a script of their own, `npm run test:files`. The `test` script names every test file, so `npm test {files}`, which `init` proposed, ran all 790 tests (F-06 in [FRICTION.md](FRICTION.md)).
+2. **The tests of this install run on a copy of the working tree.** The loop runs these tests as a gate, while it holds the lock and has a loop armed. A test that ran the CLI on the repository itself would meet that state, or change it.
+3. **Biome leaves out `.claude` and `.doggo-stack`.** A test runs the formatter over a copy and asks `doctor` whether the install is still healthy.
+4. **The pinned runtime here follows the code by hand,** with `npm run build` and `init`, until S-052 gives it pre-releases to update between. It is not brought up to date by each story, so a fault in new code does not stop the loop that has to fix it.
+5. **The policy here starts as `init` writes it.** It never lets the agent merge a pull request, though the founder had asked for that in M4. The rule stays all the same, and the founder merges each pull request (F-07). An agent that takes out the rule that holds it is what the rule is for, and the platform's own check refused it too.
+6. **A linter's config is judged by what its tool would do with it, and never run** (S-046). Biome's config is data, so what it covers is worked out from it, and a test holds that against Biome itself for lists of includes of every kind. An ESLint config is code: its text is searched for an `ignores` that stands alone, or a `globalIgnores`, with a pattern for the whole folder. One that leaves the folder out in any other way still gets the note. Prettier reads `.prettierignore`, and from version 3 `.gitignore` too, each on its own, so they are read here the same way, and a test holds the reading against git. Only configs at the project's root are looked at. A base that Biome's config takes from a package is named as not read, and a setting for one language or for some files that turns a part of Biome on counts for every file. Where a config cannot be followed, the aim is a note too many and not one too few.
+7. **The lines leave out whole folders,** the top ones that hold managed files, worked out from the plan, so that core names no agent (TD-40). With `.claude` goes the project's own agent setup. Naming each file would take a dozen lines, and more with each version. The seeded memory files are outside those folders and are the project's to format. They pass Biome as they ship.
+8. **The lines for Biome follow the version the project uses:** the one installed, the config's schema, or `package.json`. From 2.2 a folder is left out by its name (`"!.claude"`), in 2.0 and 2.1 by what is in it (`"!.claude/**"`), and 1.x has a list of its own. With no version to go by, it is the first form. Only the version in this repository is tested against the tool. The older forms, and the lines for ESLint and Prettier, are from each tool's documentation and have not been run.
+9. **A formatter run is told from a person's edits by the runtime.** One finding takes the place of one for each file when the runtime changed and so did more than half of the managed files. AC-4 says every file. A real run of Biome changed 8 of the 9 and left the constitution, which was already as Biome writes it, so waiting for every file would miss the case the criterion is for. The finding names each file. A tool that rewrites only JavaScript, such as ESLint's fixes or a Biome before 2.6, changes the runtime alone. One file is no sign of a formatter, so the runtime keeps its own finding, which now says that such a tool can be the cause.
+10. **The files are put back from the last commit when it holds them as installed,** with the one command that names them. Otherwise they are deleted and `init` is run through `npx`, since the runtime is among them and cannot put itself back. The command names the version on record, because `npx` fetches the latest and `init` refuses an older install. Either step would lose an edit of the person's, and nothing can tell one from the formatter's changes around it. So the files are committed as they are first, or copied when git ignores them, and afterwards `git diff HEAD` shows what each held. The runtime's own finding gives the same `npx` command, since it too has the runtime deleted. `doctor` does none of this by itself.
+
 ---
 
 ## Independent review on record
@@ -1788,5 +1807,6 @@ Product owner decisions are the founder's. They are listed here so that the tech
 | 2026-12-11 | The eleven M3b stories, S-034 to S-044, are approved. This is the go ahead for M3b. Nothing is published. | TD-51 |
 | 2026-12-12 | S-044 AC-5, the guide to unattended runs, is signed off. M3b is done, and unattended mode is offered. Nothing is published. | TD-52 |
 | 2026-12-12 | The twelve M4 stories, S-045 to S-056, are approved. This is the go ahead for M4. Each story's pull request is merged once the required CI jobs pass, without waiting for the founder between them. Sign offs, publishing and the choice of the second project stay the founder's. | TD-53 |
+| 2026-12-12 | S-045 AC-5 is signed off, and the founder approved S-046 to S-056 and the gates in a terminal. The founder merges M4's pull requests from here on, since this repository's policy keeps merging from the agent. | TD-54 |
 
 Still the founder's, every time: each publish or release, any change of vision or large change of scope, and any destructive operation.

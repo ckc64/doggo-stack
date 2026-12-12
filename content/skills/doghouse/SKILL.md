@@ -5,13 +5,24 @@ description: Checks and looks after DOGGO Stack in this project. Finishes settin
 
 # /doghouse
 
-Look after the DOGGO Stack install in this project. Do what the person asks. Right after `init`, or when they ask to finish setting up, go through the first three sections in order, then point them to `/unleash` to start work.
+Look after the DOGGO Stack install in this project. Do what the person asks. Right after `init`, or when they ask to finish setting up, go through the first four sections in order, then point them to `/unleash` to start work.
 
 Show each change before you make it: the file, and what it would hold. Make it only once the person agrees.
 
 ## Check the install
 
 Run `doggo-stack doctor`. Tell the person what is installed and, for each problem it finds, what it means and the next step it gives. Offer to run that step when it is a command. `doggo-stack doctor --repair` puts right an interrupted run and rebuilds a lost manifest.
+
+## Keep a linter off DOGGO Stack's files
+
+When `doggo-stack doctor` has a note that Biome, ESLint or Prettier covers DOGGO Stack's files, the project's checks can fail on them, and its formatter can rewrite them. The note gives the exact lines to add, and where.
+
+1. Say what the note means, and offer to add the lines.
+2. Show the change to the config file, with the lines as the note gives them.
+3. Add them only once the person agrees. The config is theirs: change nothing else in it.
+4. Run `doggo-stack doctor` again. The note is gone.
+
+When `doctor` finds that a formatter has already changed the files, add the lines first. Then give the person its steps, in its order, for them to do in their own terminal. Do none of them yourself: they replace the runtime you work with. The commit comes first, so that no edit is lost. Afterwards go through the diff, and show the person any change that was their own.
 
 ## Draft PROJECT.md
 

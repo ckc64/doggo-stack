@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "gates": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "timeoutMinutes": 5
+    },
+    {
+      "name": "lint",
+      "command": "npm run lint",
+      "timeoutMinutes": 5
+    },
+    {
+      "name": "test",
+      "command": "npm test",
+      "timeoutMinutes": 15,
+      "files": "npm run test:files -- {files}"
+    }
+  ],
+  "paths": {
+    "workspace": "docs"
+  },
+  "policy": {
+    "never": [
+      "merge-pull-request",
+      "force-push",
+      "push-default-branch"
+    ],
+    "approval": [
+      "recursive-delete",
+      "hard-reset",
+      "git-clean",
+      "delete-branch",
+      "publish",
+      "deploy",
+      "infrastructure",
+      "database-reset",
+      "dependencies",
+      "doggo-stack-config",
+      "ci-config",
+      "agent-settings"
+    ],
+    "standing": {
+      "commit": false,
+      "commitOnDefaultBranch": false
+    }
+  }
+}

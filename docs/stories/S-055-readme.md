@@ -6,7 +6,8 @@ feature: docs
 after: [S-052, S-053, S-054]
 priority: 3
 tests: [test/unit/readme.test.ts]
-status: Draft
+status: Approved
+approval: { spec: "sha256:ec0f7feb41a58446f13f5580ad23e52d43f1b0a5d99f8dab1c880bb3b3f70cb2", gates: "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f", date: "2026-12-12" }
 ---
 
 ## Story

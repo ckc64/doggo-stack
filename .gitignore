@@ -2,3 +2,6 @@ node_modules/
 dist/
 *.tgz
 scenario-results/
+# doggo-stack:start local-state (added by DOGGO Stack, removed by "doggo-stack uninstall")
+.doggo-stack/local/
+# doggo-stack:end local-state

@@ -4,6 +4,7 @@ import { ApprovalsError, gatesHash, readApprovals } from "../core/approvals.ts";
 import { CONFIG_PATH } from "../core/bundle.ts";
 import { ConfigError, type Gate, type Proposal, parseConfig } from "../core/config.ts";
 import { readProjectFile, UnsafePathError } from "../core/fsx.ts";
+import type { LinterNote } from "../core/linters.ts";
 import type { Action, Plan } from "../core/plan.ts";
 import type { Io } from "./io.ts";
 
@@ -52,6 +53,15 @@ export function showPlan(io: Io, plan: Plan): void {
     if (plan.items.some((item) => item.class === name)) io.out(`  ${name.padEnd(7)}  ${meaning}`);
   }
   io.out("");
+}
+
+// Each linter or formatter that covers DOGGO Stack's files, with the lines that leave them out below it, as they are to
+// be added (S-046). `lead` is what each note starts with.
+export function showLinters(io: Io, notes: LinterNote[], lead = "  "): void {
+  for (const { tool, text, lines } of notes) {
+    io.out(`${lead}${tool}: ${text}`);
+    for (const line of lines) io.out(`${" ".repeat(lead.length)}    ${line}`);
+  }
 }
 
 // ---------------------------------------------------------------- gates and workspace (S-011)

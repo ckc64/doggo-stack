@@ -7,12 +7,14 @@ import { type Detection, detect, installState, MIN_NODE_MAJOR } from "../../core
 import { withProject } from "../../core/fsx.ts";
 import { checkInstall, type Finding } from "../../core/health.ts";
 import { LEGACY_FOUND, LEGACY_NEXT } from "../../core/legacy.ts";
+import { linterNotes } from "../../core/linters.ts";
 import { commit, type Manifest, readManifest } from "../../core/manifest.ts";
 import { planInstall } from "../../core/plan.ts";
 import { POLICY_DEFAULTS, permissionsOf } from "../../core/policy.ts";
 import { version } from "../../core/version.ts";
 import { adapters } from "../adapters.ts";
 import { EXIT, type Io, parseFlags } from "../io.ts";
+import { showLinters } from "../show.ts";
 import { agentVersion, preconditions } from "../unattended.ts";
 import { rebuildRecord, reportRecovery, shippedOps } from "./shared.ts";
 
@@ -219,6 +221,8 @@ function install(repair: boolean, io: Io): { status: number; root: string | null
       findings.push(...extra.findings);
       for (const note of extra.notes) io.out(`  note     ${note}`);
     }
+    // A linter's config is the project's to set, so this is a note and never a problem (S-046).
+    if (manifest) showLinters(io, linterNotes(base, manifest.entries), "  note     ");
     if (install.state === "older")
       io.out(
         `  note     installed by DOGGO Stack ${install.version}; this is ${version()}. "doggo-stack update" will move it across.`,

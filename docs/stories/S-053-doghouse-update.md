@@ -6,7 +6,8 @@ feature: skills
 after: [S-049, S-047]
 priority: 3
 tests: [test/unit/content.test.ts]
-status: Draft
+status: Approved
+approval: { spec: "sha256:de1be291bc11eafcad883f0cfe04729838caa7767141a671ffff3abdccfa033c", gates: "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f", date: "2026-12-12" }
 ---
 
 ## Story

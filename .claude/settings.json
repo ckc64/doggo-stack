@@ -1,0 +1,116 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\" hook claude-code SessionStart"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\" hook claude-code PreToolUse"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\" hook claude-code Stop"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Edit(/.doggo-stack/manifest.json)",
+      "Edit(/.doggo-stack/approvals.json)",
+      "Edit(/.doggo-stack/bin/**)",
+      "Bash(gh pr merge *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * main)",
+      "Bash(git push * master)",
+      "Bash(git push *:main)",
+      "Bash(git push *:master)"
+    ],
+    "ask": [
+      "Bash(rm -r*)",
+      "Bash(rm -R*)",
+      "Bash(rm -fr*)",
+      "Bash(rm -fR*)",
+      "Bash(rm --recursive*)",
+      "Bash(git reset --hard*)",
+      "Bash(git reset * --hard*)",
+      "Bash(git clean*)",
+      "Bash(git branch -d *)",
+      "Bash(git branch -D *)",
+      "Bash(git branch --delete *)",
+      "Bash(git push * --delete *)",
+      "Bash(npm publish*)",
+      "Bash(pnpm publish*)",
+      "Bash(yarn publish*)",
+      "Bash(yarn npm publish*)",
+      "Bash(bun publish*)",
+      "Bash(cargo publish*)",
+      "Bash(firebase deploy*)",
+      "Bash(vercel deploy*)",
+      "Bash(vercel --prod*)",
+      "Bash(netlify deploy*)",
+      "Bash(fly deploy*)",
+      "Bash(wrangler deploy*)",
+      "Bash(kubectl apply *)",
+      "Bash(helm install *)",
+      "Bash(helm upgrade *)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(tofu apply*)",
+      "Bash(tofu destroy*)",
+      "Bash(pulumi up*)",
+      "Bash(pulumi destroy*)",
+      "Bash(cdk deploy*)",
+      "Bash(cdk destroy*)",
+      "Bash(prisma migrate reset*)",
+      "Bash(npx prisma migrate reset*)",
+      "Bash(dropdb *)",
+      "Bash(supabase db reset*)",
+      "Bash(npm uninstall *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm remove *)",
+      "Bash(yarn add *)",
+      "Bash(yarn remove *)",
+      "Bash(bun add *)",
+      "Bash(bun remove *)",
+      "Bash(uv add *)",
+      "Bash(poetry add *)",
+      "Bash(cargo add *)",
+      "Bash(go get *)",
+      "Edit(/.doggo-stack/config.json)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/.gitlab-ci.yml)",
+      "Edit(/.circleci/**)",
+      "Edit(/azure-pipelines.yml)",
+      "Edit(/bitbucket-pipelines.yml)",
+      "Edit(/Jenkinsfile)",
+      "Edit(/.buildkite/**)",
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)"
+    ],
+    "allow": [
+      "Bash(node .doggo-stack/bin/doggo-stack.mjs *)"
+    ]
+  }
+}

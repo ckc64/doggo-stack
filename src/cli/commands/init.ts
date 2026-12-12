@@ -6,12 +6,13 @@ import { propose } from "../../core/config.ts";
 import { detect } from "../../core/detect.ts";
 import { type FileChange, withProject } from "../../core/fsx.ts";
 import { LEGACY_FOUND, LEGACY_NEXT } from "../../core/legacy.ts";
+import { linterNotes } from "../../core/linters.ts";
 import { commit, readManifest, serializeManifest } from "../../core/manifest.ts";
 import { type Plan, planInstall } from "../../core/plan.ts";
 import { version } from "../../core/version.ts";
 import { adapters } from "../adapters.ts";
 import { EXIT, type Io, parseFlags, saidYes } from "../io.ts";
-import { counted, type GateView, gateView, grouped, showGates, showPlan } from "../show.ts";
+import { counted, type GateView, gateView, grouped, showGates, showLinters, showPlan } from "../show.ts";
 import { cannotRun, reportRecovery, shippedOps } from "./shared.ts";
 
 // Two plans are the same when they would do the same and record the same.
@@ -83,6 +84,9 @@ export function init(args: string[], io: Io): number {
     return EXIT.ok;
   }
   showPlan(io, plan);
+  const linters = linterNotes(root, plan.items);
+  showLinters(io, linters);
+  if (linters.length > 0) io.out("");
   // How the gates would be approved: by confirming here, or not at all, and why.
   const how = dryRun || (io.terminal && !flags.has("--yes")) ? "confirm" : flags.has("--yes") ? "yes" : "no-terminal";
   showGates(io, gates, how);

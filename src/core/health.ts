@@ -1,8 +1,11 @@
 // Whether what the manifest records is still in place (S-009). Only reads.
+import { execFileSync } from "node:child_process";
 import { RUNTIME_PATH } from "./bundle.ts";
+import { gitRead } from "./detect.ts";
 import { readProjectFile, UnsafePathError } from "./fsx.ts";
+import { shellWord } from "./gates.ts";
 import { hashContent } from "./hash.ts";
-import type { Manifest, MergedEntry } from "./manifest.ts";
+import type { Entry, FileEntry, Manifest, MergedEntry } from "./manifest.ts";
 import { type MergeOp, merge } from "./merge.ts";
 
 // One thing that is wrong, and the one thing to do about it.
@@ -64,9 +67,98 @@ function checkMerged(root: string, entry: MergedEntry): Finding[] {
   return findings;
 }
 
+// The file as the last commit holds it. Null when it holds none, or git cannot say.
+function committed(root: string, path: string): Buffer | null {
+  try {
+    return execFileSync("git", ["show", `HEAD:${path}`], {
+      cwd: root,
+      stdio: ["ignore", "pipe", "ignore"],
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch {
+    return null;
+  }
+}
+
+// The managed files a formatter or a linter's fixes changed, as far as that can be told, or none (S-046 AC-4). Such a
+// run rewrites the runtime, which nobody edits by hand, and most of the other files with it. It leaves a file that is
+// already as it would write it, so that every one differs is not asked.
+function reformatted(root: string, manifest: Manifest): FileEntry[] {
+  const managed = manifest.entries.filter((entry): entry is FileEntry => entry.class === "managed");
+  const changed = managed.filter((entry) => {
+    try {
+      const content = readProjectFile(root, entry.path)?.content;
+      return content !== undefined && hashContent(content) !== entry.hash;
+    } catch (error) {
+      if (error instanceof UnsafePathError) return false;
+      throw error;
+    }
+  });
+  const likely = changed.length > 1 && changed.length * 2 > managed.length;
+  return likely && changed.some((entry) => entry.path === RUNTIME_PATH) ? changed : [];
+}
+
+// A path as it goes into a command a person copies. The manifest may come from anyone, so one with anything in it that
+// a shell would read is quoted.
+function word(path: string): string {
+  if (/^[\w./@][\w./@-]*$/.test(path)) return path;
+  try {
+    return shellWord(path);
+  } catch {
+    // Windows has no safe way to write some names. The finding still has to name the file.
+    return `"${path}"`;
+  }
+}
+
+// What puts a deleted runtime back. It cannot do so itself, so another copy has to: the version on record, since init
+// refuses to bring an older install up to date.
+const reinstall = (runtime: string) =>
+  `npx doggo-stack${/^\d+\.\d+\.\d+(-[\w.-]+)?$/.test(runtime) ? `@${runtime}` : ""} init`;
+
+// The files that git ignores, which no commit would hold. A file that git tracks is none, whatever .gitignore says.
+function ignoredByGit(root: string, paths: string[]): string[] {
+  try {
+    const out = gitRead(root, ["check-ignore", "--", ...paths]);
+    return paths.filter((path) => (out ?? "").split(/\r?\n/).includes(path));
+  } catch {
+    return [];
+  }
+}
+
+// Nobody can tell from here an edit a person made from what the formatter did around it. So the advice never asks them
+// to look for one first: the files are kept as they are, in a commit or a copy, and afterwards show what each held.
+function reformattedFinding(root: string, runtime: string, changed: FileEntry[]): Finding {
+  const list = (paths: string[]) => paths.map(word).join(" ");
+  const paths = changed.map((entry) => entry.path);
+  const inHead = changed.every((entry) => {
+    const content = committed(root, entry.path);
+    return content !== null && hashContent(content) === entry.hash;
+  });
+  const head = inHead ? gitRead(root, ["rev-parse", "--short", "HEAD"]) : null;
+  const ignored = ignoredByGit(root, paths);
+  const copy =
+    ignored.length > 0
+      ? `Copy the files that git ignores out of the project, since no commit holds them: ${list(ignored)}. `
+      : "";
+  const back = head
+    ? `take DOGGO Stack's copies back with "git checkout ${head} -- ${list(paths)}"`
+    : `delete them and run "${reinstall(runtime)}", which puts DOGGO Stack's copies back: ${list(paths)}`;
+  return {
+    text: `${changed.length} of DOGGO Stack's own files differ from its copies, the runtime that hooks run among them. A formatter is the likely cause`,
+    next:
+      `Leave DOGGO Stack's files out of the formatter, so that it does not happen again. ${copy}` +
+      `Commit the ${copy ? "others" : "files"} as they are, so that no edit of your own is lost. Then ${back}. ` +
+      `After that, "git diff HEAD -- <file>"${copy ? ", or your copy," : ""} shows what a file held`,
+  };
+}
+
 export function checkInstall(root: string, manifest: Manifest): Finding[] {
   const findings: Finding[] = [];
+  const changed = reformatted(root, manifest);
+  if (changed.length > 0) findings.push(reformattedFinding(root, manifest.runtime, changed));
+  const said = new Set<Entry>(changed);
   for (const entry of manifest.entries) {
+    if (said.has(entry)) continue;
     if (entry.class === "merged") {
       findings.push(...checkMerged(root, entry));
       continue;
@@ -87,7 +179,7 @@ export function checkInstall(root: string, manifest: Manifest): Finding[] {
     else if (entry.path === RUNTIME_PATH)
       findings.push({
         text: `the runtime ${entry.path} does not match its recorded hash, and hooks run this file`,
-        next: `See what changed it with "git diff -- ${entry.path}", then delete it and run "doggo-stack init" to put the pinned copy back.`,
+        next: `See with "git diff -- ${entry.path}" what changed it: a linter's fixes or another tool that rewrites code can. Then delete it and run "${reinstall(manifest.runtime)}" to put the pinned copy back.`,
       });
     else
       findings.push({

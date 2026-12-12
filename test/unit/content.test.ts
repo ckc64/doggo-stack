@@ -200,6 +200,37 @@ test("S-022 AC-4: /doghouse shows each change first, leaves the gates' approval 
   assert.match(DOGHOUSE, /update[^.]*M4/i);
 });
 
+// ---------------------------------------------------------------- S-046: a linter or a formatter of the project's
+
+test("S-046 AC-5: /doghouse offers the change to a linter's config, shows it first, and makes it only once the person agrees", () => {
+  const section = /^## [^\n]*\blinter\b[^\n]*\n([\s\S]*?)(?=^## |$(?![\s\S]))/im.exec(DOGHOUSE)?.[1] ?? "";
+  assert.match(section, /`doggo-stack doctor`[^.]*note/i, "it starts from what doctor says");
+  for (const tool of ["Biome", "ESLint", "Prettier"]) assert.ok(section.includes(tool), tool);
+  const steps = [/\boffer\b/i, /\bshow\b[^.]*\bchange\b/i, /\bonly once (they|the person) agrees?\b/i].map((step) =>
+    section.search(step),
+  );
+  assert.ok(!steps.includes(-1), `offer, show and agree are all there: ${steps}`);
+  // What puts the files back after a formatter run: the person's steps, with a commit first, so that no edit is lost.
+  const back = section.slice(section.search(/formatter has already changed/i));
+  const order = [
+    /\badd the lines first\b/i,
+    /\bcommit comes first\b/i,
+    /\bafterwards\b[^.]*\bdiff\b[^.]*\btheir own\b/i,
+  ].map((step) => back.search(step));
+  assert.ok(!order.includes(-1), `the lines, the commit and the diff are all there: ${order}`);
+  assert.deepEqual(
+    order,
+    [...order].sort((a, b) => a - b),
+    "in that order",
+  );
+  assert.match(back, /in their own terminal[^.]*\. Do none of them yourself/i, "the steps are the person's");
+  assert.deepEqual(
+    steps,
+    [...steps].sort((a, b) => a - b),
+    "in that order",
+  );
+});
+
 // ---------------------------------------------------------------- S-023: /chew
 
 const CHEW = content["skills/chew/SKILL.md"] ?? "";

@@ -6,7 +6,8 @@ feature: update
 after: [S-048, S-050, S-051]
 priority: 2
 tests: [test/e2e/update-round-trip.test.ts, test/e2e/update-interrupt.test.ts, test/e2e/package.test.ts]
-status: Draft
+status: Approved
+approval: { spec: "sha256:d3c1da21641b11b62f3abbb9ebafec03171fd040022f07894e2b004678f8251c", gates: "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f", date: "2026-12-12" }
 ---
 
 ## Story
