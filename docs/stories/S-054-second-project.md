@@ -6,7 +6,8 @@ feature: dogfood
 after: [S-046, S-047]
 priority: 2
 tests: []
-status: Draft
+status: Approved
+approval: { spec: "sha256:8e304fe82660b677153af51fb2fe86199a32b72fcdcfb1f653aab97c4b762cd0", gates: "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f", date: "2026-12-12" }
 ---
 
 ## Story

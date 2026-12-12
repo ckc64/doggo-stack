@@ -6,7 +6,8 @@ feature: dogfood
 after: [S-054, S-055]
 priority: 3
 tests: [test/unit/friction.test.ts]
-status: Draft
+status: Approved
+approval: { spec: "sha256:ebbbd266c9a761414164a45ee2b4f895803c94fc907060c281b671c9a5781f34", gates: "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f", date: "2026-12-12" }
 ---
 
 ## Story

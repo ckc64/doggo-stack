@@ -6,7 +6,8 @@ feature: update
 after: [S-049]
 priority: 2
 tests: [test/e2e/update-removed.test.ts]
-status: Draft
+status: Approved
+approval: { spec: "sha256:7e40b0ece8499f46e780ac6e3cde8c46a6129f3f5c00a849dd99e1ef39e8056c", gates: "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f", date: "2026-12-12" }
 ---
 
 ## Story

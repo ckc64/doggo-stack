@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Updated 2026-12-12. M1 and M2 are merged into `main`. On 2026-12-10 the founder renamed the product DOGGO Stack (TD-48). On 2026-12-11 the founder answered the check left from OQ-16: the reference loop's router cases are not ported, and M3a's skills are written fresh. On 2026-12-11 the founder also chose the licence's copyright holder (OQ-33) and when to secure the npm name (OQ-34). The founder then closed the trademark check (OQ-37) and kept the name's "-stack" suffix: DOGGO Stack is the founder's own open source kit, not a company's product. On 2026-12-12 M3b was done, and the founder approved M4's stories. One choice waits for the founder: the second project of S-054. |
+| Status | Updated 2026-12-12. M1 and M2 are merged into `main`. On 2026-12-10 the founder renamed the product DOGGO Stack (TD-48). On 2026-12-11 the founder answered the check left from OQ-16: the reference loop's router cases are not ported, and M3a's skills are written fresh. On 2026-12-11 the founder also chose the licence's copyright holder (OQ-33) and when to secure the npm name (OQ-34). The founder then closed the trademark check (OQ-37) and kept the name's "-stack" suffix: DOGGO Stack is the founder's own open source kit, not a company's product. On 2026-12-12 M3b was done, and the founder approved M4's stories. The founder also chose the second project of S-054, which is not named here because this repository is public. Nothing is waiting for the founder. |
 | Related | [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md), [ROADMAP.md](ROADMAP.md) |
 
 The rule for who decides what is at the top of [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md). In short: the CTO decides technical questions and records them. The founder decides vision, scope, legal and financial matters, releases and destructive operations.
@@ -11,7 +11,7 @@ Where the 37 questions stand:
 
 | | Count | Where |
 |---|---|---|
-| Waiting for the founder | 0 questions, and one choice for M4 | Section 1 |
+| Waiting for the founder | 0 | Section 1 |
 | Decided by the founder | 12, the go ahead for M1 and M2, and the name. OQ-16's last checks were answered on 2026-12-11 | Section 2 |
 | Decided by the CTO | 22 | Section 3 |
 | Turned into scheduled tests | 3 | Section 4 |
@@ -24,7 +24,7 @@ Question ids are stable and are never reused.
 
 | Item | Why it is yours | Needed by | Blocks |
 |---|---|---|---|
-| Which project, not a Node one, takes a story through DOGGO Stack in S-054 | It is your repository, and your choice what runs in it | Before S-054 | S-054 |
+| Nothing at the moment | | | |
 
 ### Standing approvals
 

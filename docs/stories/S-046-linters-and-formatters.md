@@ -6,7 +6,8 @@ feature: installer
 after: [S-045]
 priority: 1
 tests: [test/e2e/linters.test.ts, test/unit/content.test.ts]
-status: Draft
+status: Approved
+approval: { spec: "sha256:dcb770468a859ebd5f799d0b8ca2220969b1841f05c84bd6e537828cf55ec4ac", gates: "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f", date: "2026-12-12" }
 ---
 
 ## Story

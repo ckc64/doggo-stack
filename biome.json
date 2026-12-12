@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!docs", "!content"]
+    "includes": ["**", "!docs", "!content", "!.claude", "!.doggo-stack"]
   },
   "formatter": {
     "enabled": true,

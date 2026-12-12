@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "gates": {
+    "hash": "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f",
+    "date": "2026-12-12",
+    "gates": [
+      {
+        "name": "typecheck",
+        "command": "npm run typecheck",
+        "timeoutMinutes": 5
+      },
+      {
+        "name": "lint",
+        "command": "npm run lint",
+        "timeoutMinutes": 5
+      },
+      {
+        "name": "test",
+        "command": "npm test",
+        "timeoutMinutes": 15,
+        "files": "npm run test:files -- {files}"
+      }
+    ]
+  }
+}

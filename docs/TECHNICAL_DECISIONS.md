@@ -80,6 +80,7 @@ Status values used below:
 | TD-51 | M3b as eleven stories: one unattended run for each session, the guard's refusal checked in each permission mode, a record for every run, the agent commits and the CLI checks, and the mode offered last. | Decided. The founder approved the stories on 2026-12-11. |
 | TD-52 | Details settled while building M3b: when and how the preconditions of an unattended run are checked, the hook integrity check, `doctor --unattended`, the run record, the guard in an unattended run, the permission modes, the commit authorisation and its check, and the skills in an unattended run. | Decided |
 | TD-53 | M4 as twelve stories: DOGGO Stack built through its own loop first, the install kept out of a project's linter and formatter, commands that run as printed, the handover of TD-06, `update` and what it removes and migrates, a second project, the README, and what use showed. | Decided. The founder approved the stories on 2026-12-12. |
+| TD-54 | Details settled while building M4: how this repository runs its own install. | Decided |
 
 ---
 
@@ -1716,6 +1717,19 @@ None ships in v0.1, and TD-16 stands: an integration is an optional descriptor. 
 
 **Cost.** Twelve stories, about half of them small. The estimate stays at 5 to 10 days of use.
 
+<a id="td-54"></a>
+## TD-54. Details settled while building M4
+
+**Origin.** As in the milestones before it (TD-44, TD-47, TD-50, TD-52), building M4 settles points that the plan and the stories left open. The list grows story by story.
+
+**Decision.**
+
+1. **This repository's gates are `typecheck`, `lint` and `test`** (S-045). `init` proposed the last two, and the type check was added. A story's own tests run through a script of their own, `npm run test:files`. The `test` script names every test file, so `npm test {files}`, which `init` proposed, ran all 790 tests (F-06 in [FRICTION.md](FRICTION.md)).
+2. **The tests of this install run on a copy of the working tree.** The loop runs these tests as a gate, while it holds the lock and has a loop armed. A test that ran the CLI on the repository itself would meet that state, or change it.
+3. **Biome leaves out `.claude` and `.doggo-stack`.** A test runs the formatter over a copy and asks `doctor` whether the install is still healthy.
+4. **The pinned runtime here follows the code by hand,** with `npm run build` and `init`, until S-052 gives it pre-releases to update between. It is not brought up to date by each story, so a fault in new code does not stop the loop that has to fix it.
+5. **The policy here starts as `init` writes it.** It never lets the agent merge a pull request, though the founder had asked for that in M4. The rule stays all the same, and the founder merges each pull request (F-07). An agent that takes out the rule that holds it is what the rule is for, and the platform's own check refused it too.
+
 ---
 
 ## Independent review on record
@@ -1788,5 +1802,6 @@ Product owner decisions are the founder's. They are listed here so that the tech
 | 2026-12-11 | The eleven M3b stories, S-034 to S-044, are approved. This is the go ahead for M3b. Nothing is published. | TD-51 |
 | 2026-12-12 | S-044 AC-5, the guide to unattended runs, is signed off. M3b is done, and unattended mode is offered. Nothing is published. | TD-52 |
 | 2026-12-12 | The twelve M4 stories, S-045 to S-056, are approved. This is the go ahead for M4. Each story's pull request is merged once the required CI jobs pass, without waiting for the founder between them. Sign offs, publishing and the choice of the second project stay the founder's. | TD-53 |
+| 2026-12-12 | S-045 AC-5 is signed off, and the founder approved S-046 to S-056 and the gates in a terminal. The founder merges M4's pull requests from here on, since this repository's policy keeps merging from the agent. | TD-54 |
 
 Still the founder's, every time: each publish or release, any change of vision or large change of scope, and any destructive operation.

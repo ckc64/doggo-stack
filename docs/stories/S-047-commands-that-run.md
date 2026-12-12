@@ -6,7 +6,8 @@ feature: cli
 after: [S-045]
 priority: 1
 tests: [test/e2e/printed-commands.test.ts, test/unit/content.test.ts]
-status: Draft
+status: Approved
+approval: { spec: "sha256:1f17bc2649de9d79727bb124bf2a311b6eb168514c2a0a24b4a5a554165d0fd0", gates: "sha256:be445a53f1c484d03475ecc92003f13b77f8bc5999a4dc310673a8dd572f488f", date: "2026-12-12" }
 ---
 
 ## Story

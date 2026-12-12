@@ -1,0 +1,1367 @@
+{
+  "schema": 1,
+  "runtime": "0.0.0",
+  "dirs": [
+    ".claude",
+    ".claude/agents",
+    ".claude/rules",
+    ".claude/skills",
+    ".claude/skills/chew",
+    ".claude/skills/dig",
+    ".claude/skills/doghouse",
+    ".claude/skills/stay",
+    ".claude/skills/unleash",
+    ".claude/skills/watchdog",
+    ".doggo-stack/bin",
+    "docs/memory"
+  ],
+  "entries": [
+    {
+      "path": ".claude/agents/watchdog.md",
+      "class": "managed",
+      "adapter": "claude-code",
+      "hash": "sha256:010e42e314b7eeb68513c79c1b348e92cbd8af4a228bd46d136e83acdc24161a"
+    },
+    {
+      "path": ".claude/rules/doggo-stack.md",
+      "class": "managed",
+      "adapter": "claude-code",
+      "hash": "sha256:e2f205b9e798e63aba6ab1f4fcdac15a60ac1a4168a02e4bff0a63ab18fb91af"
+    },
+    {
+      "path": ".claude/settings.json",
+      "class": "merged",
+      "adapter": "claude-code",
+      "created": true,
+      "parts": [
+        {
+          "id": "hook:session.start",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "hooks",
+              "SessionStart"
+            ],
+            "value": {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "node \"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\" hook claude-code SessionStart"
+                }
+              ]
+            },
+            "marker": ".doggo-stack/bin/doggo-stack.mjs"
+          },
+          "text": "{\n  \"hooks\": {\n    \"SessionStart\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node \\\"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\\\" hook claude-code SessionStart\"\n          }\n        ]\n      }\n    ]\n  }\n}\n",
+          "replaced": "",
+          "depth": 2,
+          "hash": "sha256:2e2674cbebd1c98e6526196f23005c054b4f787bdb3f72a6e54ed7ee470bc14b"
+        },
+        {
+          "id": "hook:tool.before",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "hooks",
+              "PreToolUse"
+            ],
+            "value": {
+              "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "node \"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\" hook claude-code PreToolUse"
+                }
+              ]
+            },
+            "marker": ".doggo-stack/bin/doggo-stack.mjs"
+          },
+          "text": ",\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash|Edit|Write|MultiEdit|NotebookEdit\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node \\\"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\\\" hook claude-code PreToolUse\"\n          }\n        ]\n      }\n    ]",
+          "replaced": "",
+          "depth": 1,
+          "hash": "sha256:43610fa1063352ceddab5d66e3dc2a556fd9cccb8ec9d4c2d88d6c8cf7e4f96e"
+        },
+        {
+          "id": "hook:turn.stop",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "hooks",
+              "Stop"
+            ],
+            "value": {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "node \"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\" hook claude-code Stop"
+                }
+              ]
+            },
+            "marker": ".doggo-stack/bin/doggo-stack.mjs"
+          },
+          "text": ",\n    \"Stop\": [\n      {\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"node \\\"$CLAUDE_PROJECT_DIR/.doggo-stack/bin/doggo-stack.mjs\\\" hook claude-code Stop\"\n          }\n        ]\n      }\n    ]",
+          "replaced": "",
+          "depth": 1,
+          "hash": "sha256:a4faa169c9c099df3fac2cb98f1b088a594b10042c77aeb102bf79d7bf90e624"
+        },
+        {
+          "id": "permission:deny:Edit(/.doggo-stack/manifest.json)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Edit(/.doggo-stack/manifest.json)",
+            "marker": "\"Edit(/.doggo-stack/manifest.json)\""
+          },
+          "text": ",\n  \"permissions\": {\n    \"deny\": [\n      \"Edit(/.doggo-stack/manifest.json)\"\n    ]\n  }",
+          "replaced": "",
+          "depth": 2,
+          "hash": "sha256:67d98af5cdfe107d406946b5c87214c920d6e5ec43f5a7996c5c6646f5c06a14"
+        },
+        {
+          "id": "permission:deny:Edit(/.doggo-stack/approvals.json)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Edit(/.doggo-stack/approvals.json)",
+            "marker": "\"Edit(/.doggo-stack/approvals.json)\""
+          },
+          "text": ",\n      \"Edit(/.doggo-stack/approvals.json)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:b62c345ac9dc388f7627461c9e2343a83723828b5aad3c4f8801e3d0d0ae2ccc"
+        },
+        {
+          "id": "permission:deny:Edit(/.doggo-stack/bin/**)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Edit(/.doggo-stack/bin/**)",
+            "marker": "\"Edit(/.doggo-stack/bin/**)\""
+          },
+          "text": ",\n      \"Edit(/.doggo-stack/bin/**)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:6c68f4083ae39dbd666d21b66ce8428751d313975e7a9f35c188a4a75d2f9ebc"
+        },
+        {
+          "id": "permission:deny:Bash(gh pr merge *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(gh pr merge *)",
+            "marker": "\"Bash(gh pr merge *)\""
+          },
+          "text": ",\n      \"Bash(gh pr merge *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:7cb31be237af76a84a3ba5e57c9cad0979b8b33dfc44e51ac3a8f48e177ff768"
+        },
+        {
+          "id": "permission:deny:Bash(git push --force*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(git push --force*)",
+            "marker": "\"Bash(git push --force*)\""
+          },
+          "text": ",\n      \"Bash(git push --force*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:97e5c8054b3d12faa59a032c7a501c56c0df92c46034a074d0c494f78f46883f"
+        },
+        {
+          "id": "permission:deny:Bash(git push -f*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(git push -f*)",
+            "marker": "\"Bash(git push -f*)\""
+          },
+          "text": ",\n      \"Bash(git push -f*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:82ca144cb133b5c0b71655ac22990c69e243a82223ff89921268d583ff488c29"
+        },
+        {
+          "id": "permission:deny:Bash(git push * --force*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(git push * --force*)",
+            "marker": "\"Bash(git push * --force*)\""
+          },
+          "text": ",\n      \"Bash(git push * --force*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:9063ee3b64d1d008bc932859a32ac3ed5b9e5d714db35f69fd25c28997d770c7"
+        },
+        {
+          "id": "permission:deny:Bash(git push * -f*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(git push * -f*)",
+            "marker": "\"Bash(git push * -f*)\""
+          },
+          "text": ",\n      \"Bash(git push * -f*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:b6c63dcb4a6af2a91834f4e7b7eca834f83533ca373288fa636ab397f940ad0e"
+        },
+        {
+          "id": "permission:deny:Bash(git push * main)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(git push * main)",
+            "marker": "\"Bash(git push * main)\""
+          },
+          "text": ",\n      \"Bash(git push * main)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:1a45ecfb9f554d197ef3e2c0c78b4f4ba58a202682b5aad9b9b514916a0d2b26"
+        },
+        {
+          "id": "permission:deny:Bash(git push * master)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(git push * master)",
+            "marker": "\"Bash(git push * master)\""
+          },
+          "text": ",\n      \"Bash(git push * master)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:723e5251c41795f6ddd4bac69d42c92fc747f59fb998fce1697015b44a6add93"
+        },
+        {
+          "id": "permission:deny:Bash(git push *:main)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(git push *:main)",
+            "marker": "\"Bash(git push *:main)\""
+          },
+          "text": ",\n      \"Bash(git push *:main)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:70d12af40a24b97163b932d3d0da13d3d58cf6f4c857444a7efecc40c72501c5"
+        },
+        {
+          "id": "permission:deny:Bash(git push *:master)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "deny"
+            ],
+            "value": "Bash(git push *:master)",
+            "marker": "\"Bash(git push *:master)\""
+          },
+          "text": ",\n      \"Bash(git push *:master)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:8785ad4f34b7ad844e423ff6c72e5389d1ed20804344c4f6de3b9cc1d5f767c4"
+        },
+        {
+          "id": "permission:ask:Bash(rm -r*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(rm -r*)",
+            "marker": "\"Bash(rm -r*)\""
+          },
+          "text": ",\n    \"ask\": [\n      \"Bash(rm -r*)\"\n    ]",
+          "replaced": "",
+          "depth": 1,
+          "hash": "sha256:39c1d118ade689d0a316a6d3c908c93f3361a2f7addc57a37499eafbd87342bd"
+        },
+        {
+          "id": "permission:ask:Bash(rm -R*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(rm -R*)",
+            "marker": "\"Bash(rm -R*)\""
+          },
+          "text": ",\n      \"Bash(rm -R*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:97610e5a4095f07a79085f32f3d8a2ec0d413d98561ec0444bff3e7202a38c15"
+        },
+        {
+          "id": "permission:ask:Bash(rm -fr*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(rm -fr*)",
+            "marker": "\"Bash(rm -fr*)\""
+          },
+          "text": ",\n      \"Bash(rm -fr*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:fee2609729ac44f171760f9d3734e248c7f62866e2f871907f0abb7f2614999a"
+        },
+        {
+          "id": "permission:ask:Bash(rm -fR*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(rm -fR*)",
+            "marker": "\"Bash(rm -fR*)\""
+          },
+          "text": ",\n      \"Bash(rm -fR*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:f715aac12f22ebd45808e1c517ec99cbbb480106cfafd3a879d42557697e84db"
+        },
+        {
+          "id": "permission:ask:Bash(rm --recursive*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(rm --recursive*)",
+            "marker": "\"Bash(rm --recursive*)\""
+          },
+          "text": ",\n      \"Bash(rm --recursive*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:16ef0d5c65d64bfdad494d1fac2b01e655387297eec4b5282eca4f30b44e808b"
+        },
+        {
+          "id": "permission:ask:Bash(git reset --hard*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(git reset --hard*)",
+            "marker": "\"Bash(git reset --hard*)\""
+          },
+          "text": ",\n      \"Bash(git reset --hard*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:a6ecb0177e1c913a94c869c0055624c63ce1f92b0736ed656cb2cbdf2e968813"
+        },
+        {
+          "id": "permission:ask:Bash(git reset * --hard*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(git reset * --hard*)",
+            "marker": "\"Bash(git reset * --hard*)\""
+          },
+          "text": ",\n      \"Bash(git reset * --hard*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:c6128a674fbd42faa7e8100ab5d727b4605d403fd4d94bf01075c48731e27609"
+        },
+        {
+          "id": "permission:ask:Bash(git clean*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(git clean*)",
+            "marker": "\"Bash(git clean*)\""
+          },
+          "text": ",\n      \"Bash(git clean*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:fc1a0291ccb02805c3627ce985f8acd11a9a02f71a1285186133f03ce1015870"
+        },
+        {
+          "id": "permission:ask:Bash(git branch -d *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(git branch -d *)",
+            "marker": "\"Bash(git branch -d *)\""
+          },
+          "text": ",\n      \"Bash(git branch -d *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:da8b4c625c99203f687878ea8b2e754020d35350eee25c8e259a44859773bb32"
+        },
+        {
+          "id": "permission:ask:Bash(git branch -D *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(git branch -D *)",
+            "marker": "\"Bash(git branch -D *)\""
+          },
+          "text": ",\n      \"Bash(git branch -D *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:076aa8a512e221f6f0a161098b6daa61b8c64d99a68c0bed0d832c2ce2a21758"
+        },
+        {
+          "id": "permission:ask:Bash(git branch --delete *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(git branch --delete *)",
+            "marker": "\"Bash(git branch --delete *)\""
+          },
+          "text": ",\n      \"Bash(git branch --delete *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:c1fda3e68046685651b2df37cbe900ee4d8cf6ded0c79d7d030cf373aec917b2"
+        },
+        {
+          "id": "permission:ask:Bash(git push * --delete *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(git push * --delete *)",
+            "marker": "\"Bash(git push * --delete *)\""
+          },
+          "text": ",\n      \"Bash(git push * --delete *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:052a8f839aa7b53be3629d8ab14b971804fd42bdd9a6348f7cb853d0f412d5b9"
+        },
+        {
+          "id": "permission:ask:Bash(npm publish*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(npm publish*)",
+            "marker": "\"Bash(npm publish*)\""
+          },
+          "text": ",\n      \"Bash(npm publish*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:1cd6c4a7a98739e1edd4eaea32ee71dbd1ccd5e47786ea6430fc92c81979c1bf"
+        },
+        {
+          "id": "permission:ask:Bash(pnpm publish*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(pnpm publish*)",
+            "marker": "\"Bash(pnpm publish*)\""
+          },
+          "text": ",\n      \"Bash(pnpm publish*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:bd1adc8efa15eef3211f8a33bdc499bb67302aaed33abc7731c3c379520f925f"
+        },
+        {
+          "id": "permission:ask:Bash(yarn publish*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(yarn publish*)",
+            "marker": "\"Bash(yarn publish*)\""
+          },
+          "text": ",\n      \"Bash(yarn publish*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:05545c819aeb9b9d0bbb0bd9c7639ca309c0c7e35ac244ff1da6f6692915d1e6"
+        },
+        {
+          "id": "permission:ask:Bash(yarn npm publish*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(yarn npm publish*)",
+            "marker": "\"Bash(yarn npm publish*)\""
+          },
+          "text": ",\n      \"Bash(yarn npm publish*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:947cbb7054e0862952fdd0c5b417d442c5aed7bf853ab8ad59b45330d534084a"
+        },
+        {
+          "id": "permission:ask:Bash(bun publish*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(bun publish*)",
+            "marker": "\"Bash(bun publish*)\""
+          },
+          "text": ",\n      \"Bash(bun publish*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:4801b23c416f37bb7d8e803846cb2c764b6e37aca5dcb211b3e391cc1c152ccc"
+        },
+        {
+          "id": "permission:ask:Bash(cargo publish*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(cargo publish*)",
+            "marker": "\"Bash(cargo publish*)\""
+          },
+          "text": ",\n      \"Bash(cargo publish*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:8cc067974b07a98c575d1c026e9fdde65252e42ebbad1c8b98bab506db493ed6"
+        },
+        {
+          "id": "permission:ask:Bash(firebase deploy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(firebase deploy*)",
+            "marker": "\"Bash(firebase deploy*)\""
+          },
+          "text": ",\n      \"Bash(firebase deploy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:585634b63f37751ccac34ffe8b488441c91d09049908e126c7f101652072a2e0"
+        },
+        {
+          "id": "permission:ask:Bash(vercel deploy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(vercel deploy*)",
+            "marker": "\"Bash(vercel deploy*)\""
+          },
+          "text": ",\n      \"Bash(vercel deploy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:b7907ff52903ac8eb1d584d6f7d1e1ae1ccb37aa9caa8f342d9158b99e82d132"
+        },
+        {
+          "id": "permission:ask:Bash(vercel --prod*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(vercel --prod*)",
+            "marker": "\"Bash(vercel --prod*)\""
+          },
+          "text": ",\n      \"Bash(vercel --prod*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:ced1fd4bb90c89341e15bccbb0997bbc6cce22596e62f934ea10e9879bb248e9"
+        },
+        {
+          "id": "permission:ask:Bash(netlify deploy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(netlify deploy*)",
+            "marker": "\"Bash(netlify deploy*)\""
+          },
+          "text": ",\n      \"Bash(netlify deploy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:ad7a11f45142c42a2e4b88b0da3ec3b4cfba1d60f3442eed18b9b218cea45b01"
+        },
+        {
+          "id": "permission:ask:Bash(fly deploy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(fly deploy*)",
+            "marker": "\"Bash(fly deploy*)\""
+          },
+          "text": ",\n      \"Bash(fly deploy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:4ffef92862504641c45e553e067592a3195912f74cc4958491786d51272c980e"
+        },
+        {
+          "id": "permission:ask:Bash(wrangler deploy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(wrangler deploy*)",
+            "marker": "\"Bash(wrangler deploy*)\""
+          },
+          "text": ",\n      \"Bash(wrangler deploy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:ab8b40344a73a908172ea36308dabe8bad606a6329babfa2f975b03a0982d9b5"
+        },
+        {
+          "id": "permission:ask:Bash(kubectl apply *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(kubectl apply *)",
+            "marker": "\"Bash(kubectl apply *)\""
+          },
+          "text": ",\n      \"Bash(kubectl apply *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:c32d88a782c8f240331801ffa8b3ed298bb8301c0b3a02ab1e4c45e3da1996be"
+        },
+        {
+          "id": "permission:ask:Bash(helm install *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(helm install *)",
+            "marker": "\"Bash(helm install *)\""
+          },
+          "text": ",\n      \"Bash(helm install *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:407bce973404a4fa946b797d98df540e80e956b2fda2c44e0bdd9a9e50243281"
+        },
+        {
+          "id": "permission:ask:Bash(helm upgrade *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(helm upgrade *)",
+            "marker": "\"Bash(helm upgrade *)\""
+          },
+          "text": ",\n      \"Bash(helm upgrade *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:57a0c061615f00fd8cfbc564dd2fe715f9068b1cb477ca05bfcbc9fd885a8319"
+        },
+        {
+          "id": "permission:ask:Bash(terraform apply*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(terraform apply*)",
+            "marker": "\"Bash(terraform apply*)\""
+          },
+          "text": ",\n      \"Bash(terraform apply*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:d44600e58fa7e006344c972f3b290dd2b3484dcd7e4f5ba3128c7d84bc5e462f"
+        },
+        {
+          "id": "permission:ask:Bash(terraform destroy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(terraform destroy*)",
+            "marker": "\"Bash(terraform destroy*)\""
+          },
+          "text": ",\n      \"Bash(terraform destroy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:606c76aa84d1ee800bacd00010739f204247bcfc2c88712bc74d93f21809c76b"
+        },
+        {
+          "id": "permission:ask:Bash(tofu apply*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(tofu apply*)",
+            "marker": "\"Bash(tofu apply*)\""
+          },
+          "text": ",\n      \"Bash(tofu apply*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:f6df0dea780d7e205857a638b488b7a3de9ee4f48870a24c278a4c3e83f6795a"
+        },
+        {
+          "id": "permission:ask:Bash(tofu destroy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(tofu destroy*)",
+            "marker": "\"Bash(tofu destroy*)\""
+          },
+          "text": ",\n      \"Bash(tofu destroy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:e875d37298239eeac2010e0a7c9eeb081895faa4c92273b4721e0cb2dee4b41a"
+        },
+        {
+          "id": "permission:ask:Bash(pulumi up*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(pulumi up*)",
+            "marker": "\"Bash(pulumi up*)\""
+          },
+          "text": ",\n      \"Bash(pulumi up*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:c4a7efa41a80f92d3c4d0c0d6043ad09e23265fa7f14b26da1e0e7b8687dd4ce"
+        },
+        {
+          "id": "permission:ask:Bash(pulumi destroy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(pulumi destroy*)",
+            "marker": "\"Bash(pulumi destroy*)\""
+          },
+          "text": ",\n      \"Bash(pulumi destroy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:bf2e9f3aaf687f3857ce6f60bbeccc88141d28f996354ceade46a18b66f6b438"
+        },
+        {
+          "id": "permission:ask:Bash(cdk deploy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(cdk deploy*)",
+            "marker": "\"Bash(cdk deploy*)\""
+          },
+          "text": ",\n      \"Bash(cdk deploy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:9761ca10c62a389164d816cfba6082380b7145709ff618cd3980f0557e73167d"
+        },
+        {
+          "id": "permission:ask:Bash(cdk destroy*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(cdk destroy*)",
+            "marker": "\"Bash(cdk destroy*)\""
+          },
+          "text": ",\n      \"Bash(cdk destroy*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:91e6620a166d26ba8d0a506d068023e9caffdc49481e99092202861644093f05"
+        },
+        {
+          "id": "permission:ask:Bash(prisma migrate reset*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(prisma migrate reset*)",
+            "marker": "\"Bash(prisma migrate reset*)\""
+          },
+          "text": ",\n      \"Bash(prisma migrate reset*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:94f4ff753bb71274b517fff98076aef8e1181ef4d0286c063bb591f0f37ccdae"
+        },
+        {
+          "id": "permission:ask:Bash(npx prisma migrate reset*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(npx prisma migrate reset*)",
+            "marker": "\"Bash(npx prisma migrate reset*)\""
+          },
+          "text": ",\n      \"Bash(npx prisma migrate reset*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:9444583636a0b4744135f3b81a937c1bb39fd7b4b1d50a338af33b95fcce1ded"
+        },
+        {
+          "id": "permission:ask:Bash(dropdb *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(dropdb *)",
+            "marker": "\"Bash(dropdb *)\""
+          },
+          "text": ",\n      \"Bash(dropdb *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:2ec18d14243f44a2a9c38ee2ff30cac67dd81a540613233635aea7dcf7849233"
+        },
+        {
+          "id": "permission:ask:Bash(supabase db reset*)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(supabase db reset*)",
+            "marker": "\"Bash(supabase db reset*)\""
+          },
+          "text": ",\n      \"Bash(supabase db reset*)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:3f7caa9101fa8970533680576705d15de128f321bb22fcc28c8294f9077bd520"
+        },
+        {
+          "id": "permission:ask:Bash(npm uninstall *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(npm uninstall *)",
+            "marker": "\"Bash(npm uninstall *)\""
+          },
+          "text": ",\n      \"Bash(npm uninstall *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:bea9098518ddf9dd4e5fdc6eeae87af5fb3734116e1bd3f95202d9c1da5ee7ef"
+        },
+        {
+          "id": "permission:ask:Bash(pnpm add *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(pnpm add *)",
+            "marker": "\"Bash(pnpm add *)\""
+          },
+          "text": ",\n      \"Bash(pnpm add *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:02ca40f9e8db175787c90f36623cfd24f3d441d3d720c1dcfa76ad4a9bc0b828"
+        },
+        {
+          "id": "permission:ask:Bash(pnpm remove *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(pnpm remove *)",
+            "marker": "\"Bash(pnpm remove *)\""
+          },
+          "text": ",\n      \"Bash(pnpm remove *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:3c4ae63e017f0fd284e96094150084bcaa877c88bae91daf65f1d3654bae9b17"
+        },
+        {
+          "id": "permission:ask:Bash(yarn add *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(yarn add *)",
+            "marker": "\"Bash(yarn add *)\""
+          },
+          "text": ",\n      \"Bash(yarn add *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:7ae77a909ebba15a52f83d8599c5dcfc7137c338d904f68c06707d386e839bbb"
+        },
+        {
+          "id": "permission:ask:Bash(yarn remove *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(yarn remove *)",
+            "marker": "\"Bash(yarn remove *)\""
+          },
+          "text": ",\n      \"Bash(yarn remove *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:5eaf076c036947326bb412640131bd04079d5ad076e23e324af1d840892a8d77"
+        },
+        {
+          "id": "permission:ask:Bash(bun add *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(bun add *)",
+            "marker": "\"Bash(bun add *)\""
+          },
+          "text": ",\n      \"Bash(bun add *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:46b8aead83baa2cab23d00253a5ff3a681ec62ffe8b1e02f47a415f4807f6efe"
+        },
+        {
+          "id": "permission:ask:Bash(bun remove *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(bun remove *)",
+            "marker": "\"Bash(bun remove *)\""
+          },
+          "text": ",\n      \"Bash(bun remove *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:4ef5aa076b5fdd96f74e9a9e9b2d6432a92accc2b61916fda5a8c6064b749431"
+        },
+        {
+          "id": "permission:ask:Bash(uv add *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(uv add *)",
+            "marker": "\"Bash(uv add *)\""
+          },
+          "text": ",\n      \"Bash(uv add *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:818953a677e019665e69bd369bcfeae9ffa5a719778d03fbfe9548d2b5ef8f14"
+        },
+        {
+          "id": "permission:ask:Bash(poetry add *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(poetry add *)",
+            "marker": "\"Bash(poetry add *)\""
+          },
+          "text": ",\n      \"Bash(poetry add *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:8055f085f9b5b97fa7594924b9f1145abd9fd6384ab2d2d743af781e2396968e"
+        },
+        {
+          "id": "permission:ask:Bash(cargo add *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(cargo add *)",
+            "marker": "\"Bash(cargo add *)\""
+          },
+          "text": ",\n      \"Bash(cargo add *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:1bdd457fd564832c1cf1527bbbf11373fa4fae28e2e7b711878c659b1cb346aa"
+        },
+        {
+          "id": "permission:ask:Bash(go get *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Bash(go get *)",
+            "marker": "\"Bash(go get *)\""
+          },
+          "text": ",\n      \"Bash(go get *)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:9f34d5a64f63a0191a4f14088a6acbd6c9685bb0923df4aab7c8d62451dd1b82"
+        },
+        {
+          "id": "permission:ask:Edit(/.doggo-stack/config.json)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/.doggo-stack/config.json)",
+            "marker": "\"Edit(/.doggo-stack/config.json)\""
+          },
+          "text": ",\n      \"Edit(/.doggo-stack/config.json)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:20993e173d97d7f831c0510cc08527d59bc5ef3e5259c45003ecb88d7f8a4756"
+        },
+        {
+          "id": "permission:ask:Edit(/.github/workflows/**)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/.github/workflows/**)",
+            "marker": "\"Edit(/.github/workflows/**)\""
+          },
+          "text": ",\n      \"Edit(/.github/workflows/**)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:d6bf66c86f30559fd08339f9a4f935b25b4729192224430ed39280aa3a45f16d"
+        },
+        {
+          "id": "permission:ask:Edit(/.gitlab-ci.yml)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/.gitlab-ci.yml)",
+            "marker": "\"Edit(/.gitlab-ci.yml)\""
+          },
+          "text": ",\n      \"Edit(/.gitlab-ci.yml)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:7007a5f1333b434f7b34ef9c23d0b73ef492bfd2bc7cc59d8595b25437c85507"
+        },
+        {
+          "id": "permission:ask:Edit(/.circleci/**)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/.circleci/**)",
+            "marker": "\"Edit(/.circleci/**)\""
+          },
+          "text": ",\n      \"Edit(/.circleci/**)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:8b18947ef8bebc349afaeb72f820cbb7bc2bd92e1ad11019777518a133443920"
+        },
+        {
+          "id": "permission:ask:Edit(/azure-pipelines.yml)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/azure-pipelines.yml)",
+            "marker": "\"Edit(/azure-pipelines.yml)\""
+          },
+          "text": ",\n      \"Edit(/azure-pipelines.yml)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:815904f6cd702019182df716258ecebd2ee95e961b70f26d2b117b47f71d00b7"
+        },
+        {
+          "id": "permission:ask:Edit(/bitbucket-pipelines.yml)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/bitbucket-pipelines.yml)",
+            "marker": "\"Edit(/bitbucket-pipelines.yml)\""
+          },
+          "text": ",\n      \"Edit(/bitbucket-pipelines.yml)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:39334c01c640eb0704341395c362868990f3a7cee2145a130dea5787fcc80194"
+        },
+        {
+          "id": "permission:ask:Edit(/Jenkinsfile)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/Jenkinsfile)",
+            "marker": "\"Edit(/Jenkinsfile)\""
+          },
+          "text": ",\n      \"Edit(/Jenkinsfile)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:8a27d6b37786b7303c8eef97f96e006b736b07dd739ae6700ee4f7656ea6d7df"
+        },
+        {
+          "id": "permission:ask:Edit(/.buildkite/**)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/.buildkite/**)",
+            "marker": "\"Edit(/.buildkite/**)\""
+          },
+          "text": ",\n      \"Edit(/.buildkite/**)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:0cd4355a0e639eb221de2ee70081c3c7f123a16305a764c5d6779d9aeb765972"
+        },
+        {
+          "id": "permission:ask:Edit(/.claude/settings.json)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/.claude/settings.json)",
+            "marker": "\"Edit(/.claude/settings.json)\""
+          },
+          "text": ",\n      \"Edit(/.claude/settings.json)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:fb05fc1bf28f3157e8ab7fed9766efe6a2c79b55c7e0f67280f1cb8d1345803f"
+        },
+        {
+          "id": "permission:ask:Edit(/.claude/settings.local.json)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "ask"
+            ],
+            "value": "Edit(/.claude/settings.local.json)",
+            "marker": "\"Edit(/.claude/settings.local.json)\""
+          },
+          "text": ",\n      \"Edit(/.claude/settings.local.json)\"",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:f28de9c9837465725147c27df575aff82f4dd4e18bb71cf5c916b94fa98d65ee"
+        },
+        {
+          "id": "permission:allow:Bash(node .doggo-stack/bin/doggo-stack.mjs *)",
+          "op": {
+            "format": "json-array-entry",
+            "pointer": [
+              "permissions",
+              "allow"
+            ],
+            "value": "Bash(node .doggo-stack/bin/doggo-stack.mjs *)",
+            "marker": "\"Bash(node .doggo-stack/bin/doggo-stack.mjs *)\""
+          },
+          "text": ",\n    \"allow\": [\n      \"Bash(node .doggo-stack/bin/doggo-stack.mjs *)\"\n    ]",
+          "replaced": "",
+          "depth": 1,
+          "hash": "sha256:e4ee77c1e14c92e70190bee145826e049eaf55bc2814a0b00958103537c67883"
+        }
+      ]
+    },
+    {
+      "path": ".claude/skills/chew/SKILL.md",
+      "class": "managed",
+      "adapter": "claude-code",
+      "hash": "sha256:c5a6099bd37641931ce25f895907af728a15e7ef4231c12fc367b86beeedb91a"
+    },
+    {
+      "path": ".claude/skills/dig/SKILL.md",
+      "class": "managed",
+      "adapter": "claude-code",
+      "hash": "sha256:051f61da325f15560ec8eea11d747522264edb1a179123d26db2f569570db640"
+    },
+    {
+      "path": ".claude/skills/doghouse/SKILL.md",
+      "class": "managed",
+      "adapter": "claude-code",
+      "hash": "sha256:13aa9887fdc0f412f0e03b689b10111a393b2615b9df10592d043ba615b24e37"
+    },
+    {
+      "path": ".claude/skills/stay/SKILL.md",
+      "class": "managed",
+      "adapter": "claude-code",
+      "hash": "sha256:2feb577e6cb036cc3707368d6bc5016672217228e482b0e65dc8a6ba42f70b6c"
+    },
+    {
+      "path": ".claude/skills/unleash/SKILL.md",
+      "class": "managed",
+      "adapter": "claude-code",
+      "hash": "sha256:b399502289686c4f335291436a0ac6ee650bf04a8c6fd0680adfe65e064943b9"
+    },
+    {
+      "path": ".claude/skills/watchdog/SKILL.md",
+      "class": "managed",
+      "adapter": "claude-code",
+      "hash": "sha256:8cb7e4a1bcd2e90b44e39038c4f117bbfe3405886af7b686cecff684cda45925"
+    },
+    {
+      "path": ".doggo-stack/bin/doggo-stack.mjs",
+      "class": "managed",
+      "adapter": "core",
+      "hash": "sha256:33f66f3eb8ad659c52e242fec98dc854133a582e3bced071cc1699fe2d6c4c28"
+    },
+    {
+      "path": ".doggo-stack/config.json",
+      "class": "seeded",
+      "adapter": "core",
+      "hash": "sha256:d0be0b4acbbb22e1728ec836c653ab65f072c46ef5baf3b49feef1e7965d04b4"
+    },
+    {
+      "path": ".gitignore",
+      "class": "merged",
+      "adapter": "core",
+      "created": false,
+      "parts": [
+        {
+          "id": "block:local-state",
+          "op": {
+            "format": "block",
+            "id": "local-state",
+            "comment": "#",
+            "lines": [
+              ".doggo-stack/local/"
+            ]
+          },
+          "text": "# doggo-stack:start local-state (added by DOGGO Stack, removed by \"doggo-stack uninstall\")\n.doggo-stack/local/\n# doggo-stack:end local-state\n",
+          "replaced": "",
+          "depth": 0,
+          "hash": "sha256:f49b2050f78a93f09266523130e6efebbe413fc3deef46bbafa6ed8a83bc59c6"
+        }
+      ]
+    },
+    {
+      "path": "docs/memory/DECISIONS.md",
+      "class": "seeded",
+      "adapter": "core",
+      "hash": "sha256:f291a18688181eed539f4a2382d26f6a6abccec8f1e17bd5509bd47ad79298c4"
+    },
+    {
+      "path": "docs/memory/LEARNINGS.md",
+      "class": "seeded",
+      "adapter": "core",
+      "hash": "sha256:80bbb9570f01e8f8c89282a5a3b9ee3bd0fd5f2889eaaf80cd7194017b48547e"
+    },
+    {
+      "path": "docs/memory/PROJECT.md",
+      "class": "seeded",
+      "adapter": "core",
+      "hash": "sha256:62aa9252042f0efee6801a0a891f119aaa8d81b756035fe91d60f5fe02a21623"
+    }
+  ]
+}
