@@ -1,0 +1,6 @@
+# The content DOGGO Stack installs is text with LF line endings on every checkout, so a build on any machine ships
+# the same bytes, and their hashes in a manifest match.
+content/** text eol=lf
+
+# A kept build, byte for byte as it was made.
+test/releases/*.gz binary
