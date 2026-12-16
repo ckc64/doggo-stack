@@ -2,6 +2,8 @@
 
 import { readSync } from "node:fs";
 import { named } from "../core/command.ts";
+import { adapters } from "./adapters.ts";
+import { inAgentShell } from "./agent-shell.ts";
 
 export interface Io {
   out(text: string): void;
@@ -13,6 +15,10 @@ export interface Io {
   // True when a person can be at this terminal: both input and output are one. An approval needs it (T9), so an
   // agent running a command, whose input and output are pipes, can never give one.
   terminal: boolean;
+  // True when an agent started the shell this runs in: its mark is in the environment, such as Claude Code's
+  // CLAUDECODE, or the agent is among the processes this one was started from. A person's command refuses there even
+  // at a terminal, since the agent can have one made (S-065). Left out, it is false. Asked only at a terminal.
+  agentShell?: boolean;
 }
 
 // Reads one line from standard input, a byte at a time so that nothing meant for a later question is taken.
@@ -52,6 +58,9 @@ export const stdio: Io = {
   nodeVersion: process.versions.node,
   get terminal() {
     return process.stdin.isTTY === true && process.stdout.isTTY === true;
+  },
+  get agentShell() {
+    return inAgentShell(process.env, process.pid, adapters);
   },
 };
 

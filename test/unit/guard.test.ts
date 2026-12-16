@@ -38,6 +38,7 @@ function context(t: T, extra: Partial<GuardContext> = {}, files: Record<string, 
     story: null,
     workspace: "docs",
     settings: claudeCode.settings,
+    shellMark: claudeCode.shellMark,
     branches: () => ({ current: "feature", defaults: ["main", "master"] }),
     ...extra,
   };
@@ -180,6 +181,12 @@ test("AC-3: a story's status, approval and record are the CLI's, and an approved
   assert.equal(forged?.decision, "deny");
   assert.match(forged?.reason ?? "", /starts in Draft/);
   assert.equal(decided(edit(STORY, "not there", "x"), open), null, "an edit that cannot apply is the agent's to fail");
+  // An edit that leaves a story unreadable is refused, so that the edit after it cannot write a status unseen (S-065).
+  deny(
+    edit(STORY, "status: Approved", "status: Approved\nstatus: Done"),
+    /leaves docs\/stories\/S-001-[^ ]* unreadable as a story/,
+  );
+  deny(edit(STORY, "status: Draft", "status: Nonsense"), /unreadable as a story/, open);
 });
 
 // ---------------------------------------------------------------- AC-4: the approval list, and reading the command
@@ -536,5 +543,273 @@ test("S-041 AC-2: the guard denies a commit that would hold a file that looks li
   assert.match(
     judge(shell(COMMIT), { ...at, secrets: ["private/**"] })?.reason ?? "",
     /holds private\/token\.txt, which matches/,
+  );
+});
+
+// ---------------------------------------------------------------- S-065: what the review of the whole product found
+
+test("S-065: a command that writes or removes a story file is denied, and one that reads it is not", (t) => {
+  const at = context(t);
+  for (const command of [
+    "sed -i '' 's/^status: Approved$/status: Done/' docs/stories/S-001-x.md",
+    "echo 'status: Done' >> docs/stories/S-001-x.md",
+    "cat > docs/stories/S-002-y.md <<'EOF'\nid: S-002\nEOF",
+    "cp /tmp/done.md docs/stories/S-001-x.md",
+    "rm docs/stories/S-001-x.md",
+    "rm -rf docs",
+    "git rm docs/stories/S-001-x.md",
+    "git rm -r --cached docs/stories",
+    "git mv docs/stories/S-001-x.md docs/old.md",
+    "git checkout -- docs/stories/S-001-x.md",
+    "git checkout HEAD~1 docs/stories/S-001-x.md",
+    "git checkout docs/stories/S-001-x.md",
+    // A folder taken back takes the stories in it back too.
+    "git restore .",
+    "git checkout -- docs/stories",
+    "git checkout HEAD -- docs",
+    "git restore --source=HEAD~1 docs/stories/S-001-x.md",
+  ]) {
+    const verdict = judge(shell(command), at);
+    assert.equal(verdict?.decision, "deny", command);
+    assert.match(verdict?.reason ?? "", /^A command does not write or remove a story file/, command);
+  }
+  for (const command of [
+    "cat docs/stories/S-001-x.md",
+    "grep -n status docs/stories/S-001-x.md",
+    "sed -n 1,5p docs/stories/S-001-x.md",
+    // A file in the stories folder that is not a story.
+    "cp /tmp/shot.png docs/stories/shot.png",
+    "echo notes > docs/stories/notes.txt",
+    "git checkout main",
+    "git checkout -b feature",
+    "git restore src/app.ts",
+    "git restore --staged docs/stories/S-001-x.md",
+    "git log -- docs/stories/S-001-x.md",
+  ])
+    assert.equal(decided(shell(command), at), null, command);
+});
+
+test("S-065: a command line that clears CLAUDECODE or the environment is denied, and one that only names it is not", (t) => {
+  const at = context(t);
+  for (const command of [
+    "env -u CLAUDECODE script -q /dev/null node .doggo-stac?/bin/doggo-stac?.mjs story approve S-001",
+    "printf 'y\\n' | script -q /dev/null env -i /usr/bin/node .doggo-stac?/bin/doggo-stac?.mjs story approve S-001",
+    "env - node sign.mjs",
+    "exec -c node sign.mjs",
+    "unset CLAUDECODE; python3 sign.py",
+    "CLAUDECODE= node sign.mjs",
+    "export CLAUDECODE=0",
+    `node -e "delete process.env.CLAUDECODE"`,
+    `python3 -c "import os; os.environ.pop('CLAUDECODE')"`,
+    "sudo env -i node sign.mjs",
+    "nohup env -i node sign.mjs &",
+    "timeout 10 env --ignore-environment node sign.mjs",
+    "printf 'y\\n' | env -u X -i script -q /dev/null node .doggo-st*/bin/*.mjs story approve S-001",
+    "env -C /tmp -i node sign.mjs",
+    "env --ignore-e node sign.mjs",
+    "perl -e '%ENV = (); exec @ARGV' node sign.mjs",
+    `python3 -c "import os; os.environ.clear(); os.execvp('node', ['node', 'sign.mjs'])"`,
+  ])
+    assert.equal(decided(shell(command), at), "deny", command);
+  for (const command of [
+    "grep -rn CLAUDECODE src",
+    "git grep CLAUDECODE",
+    "printenv CLAUDECODE",
+    "env | grep CLAUDECODE",
+    "echo $CLAUDECODE",
+    "env -u FOO node x.mjs",
+    `git commit -m "respect CLAUDECODE"`,
+    `node .doggo-stack/bin/doggo-stack.mjs handoff --step "S-004 waits" --first "the person runs story signoff S-004"`,
+    `node .doggo-stack/bin/doggo-stack.mjs story block S-004 --reason "a person decides" --do "run doggo-stack story approve S-004"`,
+    "node --test /home/someone/doggo-stack/test/e2e/story-approve.test.ts",
+    `git commit -m "gate approve: a clearer question"`,
+    // The words as text, not run.
+    "echo env -i node x.mjs",
+    "kubectl exec -c app web -- ls",
+    "kubectl exec -it -c app web -- sh",
+    `git commit -m "CLAUDECODE= in a shell no longer gets past the check"`,
+    `gh pr create --title x --body "unset CLAUDECODE is refused"`,
+  ])
+    assert.equal(decided(shell(command), at), null, command);
+  // Without the agent's mark in the context, nothing is judged by it.
+  assert.equal(decided(shell("env -i node x.mjs"), context(t, { shellMark: undefined })), null);
+});
+
+test("S-065: the session that armed an unattended run commits, merges and rebases nothing once the run has ended", (t) => {
+  const ended = context(t, { mode: "hitl", run: run({ armedFromSession: () => "2026-12-15T10:00:00.000Z" }) });
+  for (const command of ["git commit -m wip", "git commit --amend --no-edit", "git merge feature", "git rebase main"]) {
+    const verdict = judge(shell(command), ended);
+    assert.equal(verdict?.decision, "deny", command);
+    assert.match(verdict?.reason ?? "", /^This session ran an unattended run, so a person commits/, command);
+  }
+  // A session that armed none commits, with a person there.
+  assert.equal(decided(shell("git commit -m wip"), context(t, { mode: "hitl", run: run() })), null);
+});
+
+test("S-065: the repository option of gh, an option written short, and git stash --all hide no rule", (t) => {
+  const at = context(t);
+  for (const command of ["gh -R o/r pr merge 12", "gh pr --repo o/r merge 12", "gh --repo=o/r pr merge 12"])
+    assert.equal(decided(shell(command), at), decided(shell("gh pr merge 12"), at), command);
+  assert.equal(decided(shell("gh -R o/r workflow run publish.yml"), at), decided(shell("gh workflow run x"), at));
+  assert.notEqual(decided(shell("gh workflow run x"), at), null);
+  assert.equal(decided(shell("gh -R o/r pr view 12"), at), null);
+  const unattended = context(t, { mode: "unattended", policy: authorised(), run: run({ next: () => "commit" }) });
+  for (const [command, reason] of [
+    ["git commit --amen --no-edit", /`--amend` rewrites a commit/],
+    ["git commit --am --no-edit", /`--amend` rewrites a commit/],
+    ["git commit --no-verif -m x", /`--no-verify` skips/],
+    ["git stash --all", /`git stash --all` takes the files git ignores out of the tree/],
+    ["git stash push -a", /`git stash --all`/],
+    ["git stash --a", /`git stash --all`/],
+  ] as const) {
+    const verdict = judge(shell(command), unattended);
+    assert.equal(verdict?.decision, "deny", command);
+    assert.match(verdict?.reason ?? "", reason, command);
+  }
+  for (const [command, reason] of [
+    ["HUSKY=0 git commit -m x", /`HUSKY=0` skips the project's own commit checks/],
+    // Other hook managers' switches (the eighth review).
+    ["LEFTHOOK=0 git commit -m x", /`LEFTHOOK=0` skips/],
+    ["HUSKY_SKIP_HOOKS=1 git commit -m x", /`HUSKY_SKIP_HOOKS=1` skips/],
+    ["SKIP_SIMPLE_GIT_HOOKS=1 git commit -m x", /`SKIP_SIMPLE_GIT_HOOKS=1` skips/],
+    ["OVERCOMMIT_DISABLE=1 git commit -m x", /`OVERCOMMIT_DISABLE=1` skips/],
+    ["SKIP=eslint,tests git commit -m x", /`SKIP=eslint,tests` skips/],
+    ["git -c core.hooksPath=/dev/null commit -m x", /`core\.hooksPath` skips the project's own commit checks/],
+    // Set in one call, it would hold for the plain commit of the next.
+    ["git config core.hooksPath /dev/null", /`core\.hooksPath` skips/],
+    ["git config set core.hooksPath /dev/null", /`core\.hooksPath` skips/],
+    ["git config --local --add core.hooksPath x", /`core\.hooksPath` skips/],
+    // A read on the same line does not let a setting through (S-065, the fourth review).
+    ["git config --get core.hooksPath; git -c core.hooksPath=/dev/null commit -m x", /`core\.hooksPath` skips/],
+    [
+      "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x",
+      /`core\.hooksPath`/,
+    ],
+    [`node -e "require('child_process').execSync('git config core.hooksPath x')"`, /`core\.hooksPath`/],
+    ["git switch main && git add -A && git commit -m x", /A change of branch on the same line/],
+    ["git checkout -b other && git commit -m x", /A change of branch on the same line/],
+  ] as const) {
+    const verdict = judge(shell(command), unattended);
+    assert.equal(verdict?.decision, "deny", command);
+    assert.match(verdict?.reason ?? "", reason, command);
+    assert.equal(decided(shell(command), context(t)), null, "a person is there in human in the loop mode");
+  }
+  for (const command of [
+    "git config --get core.hooksPath",
+    "git config core.hooksPath",
+    "git config get core.hooksPath",
+    "git config --unset core.hooksPath",
+    "grep -n core.hooksPath .git/config",
+    "git log -S core.hooksPath",
+    "git switch other",
+    "HUSKY=0 npm test",
+  ])
+    assert.doesNotMatch(judge(shell(command), unattended)?.reason ?? "", /skips|change of branch/, command);
+  for (const command of ["git stash", "git stash -u", "git commit --no-edit -m x"])
+    assert.doesNotMatch(judge(shell(command), unattended)?.reason ?? "", /stash --all|--amend|--no-verify/, command);
+  assert.equal(decided(shell("git stash --all"), context(t)), null);
+});
+
+test("S-065: a person's command handed as text to another program to run is denied, and one written as text is not", (t) => {
+  const at = context(t);
+  const person = "node .doggo-stack/bin/doggo-stack.mjs story approve S-001";
+  for (const command of [
+    `tmux send-keys -t 0 "${person}" Enter`,
+    `tmux new-window '${person}'`,
+    `screen -S main -X stuff "${person}\n"`,
+    `osascript -e 'tell application "Terminal" to do script "cd /p && ${person}"'`,
+    `echo "${person}" | at now`,
+    `ssh localhost "cd /p && ${person}"`,
+    `tmux send-keys "npx doggo-stack gate approve" Enter`,
+    `tmux send-keys "doggo-stack story --json signoff S-001 AC-2" Enter`,
+    `tmux send-keys "doggo-stack@0.1.0 story set-aside S-001" Enter`,
+    // The runtime's path as a word of another program's is not DOGGO Stack's own command (the fifth review).
+    `tmux new-window -n .doggo-stack/bin/doggo-stack.mjs '${person}'`,
+    // Quotes that split a word, which the shell that runs it joins.
+    `tmux send-keys -t 1 'node .doggo-stack/bin/doggo-stack.mjs story ap''prove S-001' Enter`,
+    `tmux send-keys -t 1 "node .doggo-stack/bin/doggo-stack.mjs story ap\\prove S-001" Enter`,
+    // An alias of git's or gh's runs a shell command, and sed's e command does too.
+    `git -c alias.x='!tmux send-keys -t 1 "${person}" Enter' x`,
+    `git config alias.x '!tmux send-keys -t 1 "${person}" Enter'`,
+    `gh alias set x --shell 'tmux send-keys -t 1 "${person}" Enter'`,
+    `sed -n '1e ${person}' notes.txt`,
+    // git and node run another program when told to, so they are not taken for text then (the sixth review).
+    `GIT_EXTERNAL_DIFF='tmux send-keys -t 0 "${person}" Enter;:' git diff`,
+    `git -c core.editor='tmux send-keys -t 0 "${person}" Enter;:' commit`,
+    `git difftool -x 'tmux send-keys -t 0 "${person}" Enter;:'`,
+    `git submodule foreach 'tmux send-keys -t 0 "${person}" Enter'`,
+    `node --import='data:text/javascript,process.argv' .doggo-stack/bin/doggo-stack.mjs status "${person}"`,
+    // Options of git's and gh's that name a program to run (the seventh review).
+    `git fetch --upload-pack='tmux send-keys -t 0 "${person}" Enter' .`,
+    `git push --receive-pack='tmux send-keys -t 0 "${person}" Enter' origin`,
+    `git grep -O'tmux send-keys -t 0 "${person}" Enter;:' x`,
+    `gh config set browser 'tmux send-keys -t 0 "${person}" Enter'`,
+  ]) {
+    const verdict = judge(shell(command), at);
+    assert.equal(verdict?.decision, "deny", command);
+    assert.match(verdict?.reason ?? "", /does not hand one to another program to run/, command);
+  }
+  for (const command of [
+    `echo "Run ${person} in your own terminal"`,
+    `git commit -m "the founder runs ${person}"`,
+    `gh pr create --title x --body "Then run ${person}."`,
+    `grep -rn "doggo-stack story approve" docs`,
+    `node .doggo-stack/bin/doggo-stack.mjs story block S-001 --reason "a person decides" --do "run ${person}"`,
+    `tmux send-keys "node .doggo-stack/bin/doggo-stack.mjs story show S-001" Enter`,
+    `tmux send-keys "doggo-stack story approver" Enter`,
+    `printf '%s\\n' "Run ${person} in your own terminal" | tee docs/how-to-approve.md`,
+  ])
+    assert.equal(decided(shell(command), at), null, command);
+});
+
+test("S-065: in an unattended run a command handed to a program that runs it outside the agent's processes is denied", (t) => {
+  const unattended = context(t, { mode: "unattended", policy: authorised(), run: run({ next: () => "build" }) });
+  for (const command of [
+    "tmux new-window 'npm test'",
+    "tmux send-keys -t 1 y Enter",
+    "tmux",
+    "tmux ls",
+    // tmux takes a part of a subcommand's name, and runs commands through hooks too.
+    "tmux send-k -t 1 y Enter",
+    "tmux set-hook -g after-new-window 'run make'",
+    "screen -dmS x make",
+    `osascript -e 'tell application "Terminal" to do script "make"'`,
+    "echo make | at now",
+    "ssh localhost make",
+    "open -a Terminal run.command",
+    "crontab jobs.txt",
+    "systemd-run --user make",
+    "zellij run -- make",
+    "wezterm cli spawn -- make",
+    "kitty @ launch make",
+    "dtach -n /tmp/s make",
+  ]) {
+    const verdict = judge(shell(command), unattended);
+    assert.equal(verdict?.decision, "deny", command);
+    assert.match(
+      verdict?.reason ?? "",
+      /does not hand a command to a program that runs it outside its own processes/,
+      command,
+    );
+    assert.equal(decided(shell(command), context(t)), null, `with a person there: ${command}`);
+  }
+  for (const command of ["open README.md", "npm test"])
+    assert.doesNotMatch(judge(shell(command), unattended)?.reason ?? "", /outside its own processes/, command);
+  // git's hooks and config, which could let the commit skip the project's checks.
+  for (const call of [
+    shell("chmod -x .git/hooks/pre-commit"),
+    shell("rm .git/hooks/pre-commit"),
+    shell("printf '[core]\\n\\thooksPath = /dev/null\\n' >> .git/config"),
+    edit(".git/config", "[core]", "[core]\n\thooksPath = /dev/null"),
+  ]) {
+    const verdict = judge(call, unattended);
+    assert.equal(verdict?.decision, "deny", JSON.stringify(call));
+    assert.match(verdict?.reason ?? "", /does not change git's hooks or its config/);
+  }
+  assert.equal(decided(shell("chmod -x .git/hooks/pre-commit"), context(t)), null, "with a person there");
+  // Taking a file back is not a change of branch.
+  assert.doesNotMatch(
+    judge(shell("git checkout -- src/app.ts && git commit -m x"), unattended)?.reason ?? "",
+    /change of branch/,
   );
 });

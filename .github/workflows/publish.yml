@@ -1,0 +1,69 @@
+name: Publish
+
+# Publishes the version in package.json to npm, with provenance, so that anyone can check which commit it was built
+# from (S-064, TD-56 item 6). It runs only when the founder starts it, in the public repository, on its main branch:
+# starting it is the founder's yes to that publish. docs/RELEASING.md in the private repository has every step.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two publishes at once would race for the same version.
+concurrency:
+  group: publish
+
+jobs:
+  check:
+    name: Check and build the version in package.json
+    if: ${{ github.repository == 'ckc64/doggo-stack' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # What is published is built from this commit, after the checks.
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish the version in package.json
+    needs: check
+    if: ${{ github.repository == 'ckc64/doggo-stack' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    # The token is a secret of this environment, which only main may use, so no other workflow or branch reads it.
+    environment: npm
+    permissions:
+      contents: read
+      # Provenance is signed with the identity of this run, which alone can publish once npm trusts this workflow. So
+      # this job installs nothing and runs no test: no code of a dependency runs while it holds the identity (F-86).
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # The bundle that the checks built.
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Publish with provenance
+        # A pre-release goes out as next, so that a plain install never gets one. npm refuses a pre-release without a tag.
+        run: |
+          version=$(node -p "require('./package.json').version")
+          case "$version" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish --provenance --access public --tag "$tag"
+        env:
+          # Only this step reads the token. Trusted publishing replaces it once the package is on npm (S-065).
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

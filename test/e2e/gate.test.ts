@@ -341,3 +341,34 @@ test("gate needs DOGGO Stack set up in the project", (t) => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /DOGGO Stack is not set up in this project\. Run "npx doggo-stack init" first\./);
 });
+
+test("S-065: a check in the baseline that passes is taken out of it, so a failure of it from then on stops the gate", async (t) => {
+  const gates = [gate("lint", step("lint", 1)), gate("types", step("types", 1)), gate("test", step("test"))];
+  const root = gateRepo(t, gates);
+  await atTerminal(root, ["gate", "baseline"], ["y"]);
+  assert.deepEqual(evidence(root, null, "baseline").detail.failing, ["lint", "types"]);
+  const script = join(root, "checks/step.js");
+  const failing = readFileSync(script, "utf8");
+  const exits = "process.exitCode = Number(code);";
+  // lint is put right, and types is not: the same gates, so the baseline still holds.
+  writeFileSync(script, failing.replace(exits, 'process.exitCode = name === "lint" ? 0 : Number(code);'));
+  const fixed = gateCli(root);
+  assert.equal(fixed.status, 0, fixed.stdout);
+  assert.match(
+    fixed.stdout,
+    /^lint passed, so it is out of the baseline now: a failure of it from now on stops the gate\.$/m,
+  );
+  assert.doesNotMatch(fixed.stdout, /types passed/);
+  assert.deepEqual(evidence(root, null, "baseline").detail.failing, ["types"]);
+  // types still fails, inside the baseline, and stops nothing.
+  const again = gateCli(root);
+  assert.equal(again.status, 0, again.stdout);
+  assert.deepEqual(evidence(root, null, "baseline").detail.failing, ["types"]);
+  // lint fails again, and this time it is a failure.
+  writeFileSync(script, failing);
+  const broken = gateCli(root);
+  assert.equal(broken.status, 1, broken.stdout);
+  assert.match(broken.stdout, /^ {2}fail {2}lint +exit 1/m);
+  assert.equal(evidence(root, null, "gate").outcome, "fail");
+  assert.deepEqual(evidence(root, null, "baseline").detail.failing, ["types"]);
+});

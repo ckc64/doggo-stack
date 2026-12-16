@@ -18,6 +18,7 @@ import { writeManifest } from "../helpers/older.ts";
 import { PINNED } from "../helpers/printed.ts";
 import { installOlder, OLD_EVENT, OLD_SKILL } from "../helpers/shipped.ts";
 import { firstDifference, snapshot } from "../helpers/snapshot.ts";
+import { markDone } from "../helpers/stories.ts";
 import { atTerminal } from "../helpers/terminal.ts";
 
 const BACKUP = ".doggo-stack/local/backup";
@@ -509,7 +510,7 @@ test("S-051 AC-3: an older checkpoint whose blocker does not read is for a perso
   );
   put(root, checkpoint, was);
   const story = "docs/stories/S-001-the-story.md";
-  writeFiles(root, { [story]: read(root, story).replace("status: Approved", "status: Done") });
+  writeFiles(root, { [story]: markDone(read(root, story)) });
   assert.deepEqual([nextOf(root).action, nextOf(root).story], ["start", "S-002"]);
 });
 

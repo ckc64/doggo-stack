@@ -1,7 +1,7 @@
 // S-016: `doggo-stack next` gives one action, who takes it and why, worked out from the files alone. The router's
 // rules are a table in test/unit/router.test.ts. These tests run the command on real projects.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { checkpointPath } from "../../src/core/evidence.ts";
@@ -11,7 +11,7 @@ import { writeFiles } from "../helpers/fixtures.ts";
 import { gateRepo, setGates } from "../helpers/gates.ts";
 import { read } from "../helpers/install.ts";
 import { firstDifference, snapshot } from "../helpers/snapshot.ts";
-import { storyPath, writeStory } from "../helpers/stories.ts";
+import { markDone, storyPath, writeStory } from "../helpers/stories.ts";
 import { atTerminal } from "../helpers/terminal.ts";
 
 const next = (root: string, ...args: string[]) => runCli(root, ["next", ...args]);
@@ -299,4 +299,44 @@ test("AC-1: usage errors name what next takes", (t) => {
   const missing = next(root, "--story", "S-009");
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /^doggo-stack next: there is no story S-009\.$/m);
+});
+
+test("S-065: an approved story set Done by any program but the CLI does not read, so next sends it back, and its goal is not reached", async (t) => {
+  // A story as story new makes it, with an empty record block, then approved.
+  const root = gateRepo(t, GATES);
+  assert.equal(runCli(root, ["story", "new", "Sign in"]).status, 0);
+  const [path] = readdirSync(join(root, "docs/stories")).filter((name) => name.startsWith("S-001-"));
+  const file = `docs/stories/${path}`;
+  const criteria = "| AC-1 | It is shown on the page | manual |";
+  writeFiles(root, { [file]: read(root, file).replace(/^\| AC-1 \|.*$/m, criteria) });
+  assert.equal((await atTerminal(root, ["story", "approve", "S-001"], ["y"])).status, 0);
+  const approved = read(root, file);
+  assert.match(approved, /^<!-- doggo-stack:record:start -->$/m);
+  // As python3 -c, node -e or sed would leave it: the status line alone.
+  writeFiles(root, { [file]: approved.replace("status: Approved", "status: Done") });
+  const data = json(root);
+  assert.equal(data.action, "fix-story");
+  assert.equal(data.story, "S-001");
+  assert.match(
+    String(data.reason),
+    /^docs\/stories\/S-001-[\w-]+\.md:\d+: the status is Done, but the record that "story done" writes with it is not there\. Only the CLI marks an approved story Done: put back the status the story had before\./,
+  );
+  assert.notEqual(json(root, "--story", "S-001").action, "finished");
+  // A story with no record block at all is held the same way, and so is a started one whose approval line was taken
+  // out with it, since only an approved story is started.
+  const started = await startedProject(t);
+  writeFiles(started, { [storyPath()]: read(started, storyPath()).replace("status: Approved", "status: Done") });
+  assert.equal(json(started).action, "fix-story");
+  const unapproved = read(started, storyPath()).replace(/^approval:.*\n/m, "");
+  assert.doesNotMatch(unapproved, /^approval:/m);
+  writeFiles(started, { [storyPath()]: unapproved });
+  assert.equal(json(started).action, "fix-story");
+  // With the record that story done writes, it reads as Done.
+  writeFiles(started, { [storyPath()]: markDone(unapproved) });
+  assert.notEqual(json(started).action, "fix-story");
+  // A story never approved that says Done is work done before or outside the loop, as DOGGO Stack's own first were.
+  const before = gateRepo(t, GATES);
+  writeStory(before, { status: "Approved" });
+  writeFiles(before, { [storyPath()]: read(before, storyPath()).replace("status: Approved", "status: Done") });
+  assert.notEqual(json(before).action, "fix-story");
 });

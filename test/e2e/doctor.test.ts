@@ -334,7 +334,7 @@ test("S-036 AC-1: each precondition that fails is named with what to do, in the 
   const [tree, , loop, approval, agent, hooks] = lines as [string, string, string, string, string, string];
   assert.match(
     tree,
-    /^ {2}problem {2}the working tree has changes that are not committed: .*notes\/draft\.md.*\. Next: Commit them or stash them, /,
+    /^ {2}problem {2}the working tree has changes that are not committed: .*notes\/draft\.md.*\. Next: A person commits them or stashes them, /,
   );
   assert.match(
     loop,
@@ -499,4 +499,24 @@ test("S-040 AC-5: doctor --unattended says whether the commit authorisation is o
     status: 0,
     line: "  ok       the commit authorisation, policy.standing.commit, is on, and covers a commit on main, once each story is Done",
   });
+});
+
+test("S-065: a project whose .gitignore leaves out the runtime is told by init and by doctor, with the line that keeps it", (t) => {
+  const root = makeRepo("node-agent", t);
+  appendFileSync(join(root, ".gitignore"), "bin/\n");
+  commitAll(root);
+  const init = runCli(root, ["init", "--yes"]);
+  assert.equal(init.status, 0, init.stderr);
+  assert.match(init.stdout, new RegExp(`^Warning: git ignores ${literal(RUNTIME)}, .*: !/\\.doggo-stack/bin/$`, "m"));
+  const ignored = doctor(root);
+  assert.equal(ignored.status, 1, ignored.stdout);
+  assert.match(
+    ignored.stdout,
+    finding(`git ignores ${literal(RUNTIME)},.* Next: Add this line at the end of \\.gitignore`),
+  );
+  appendFileSync(join(root, ".gitignore"), "!/.doggo-stack/bin/\n");
+  assert.throws(() => git(root, "check-ignore", "-q", RUNTIME), "git still ignores the runtime");
+  const kept = doctor(root);
+  assert.equal(kept.status, 0, kept.stdout);
+  assert.ok(!kept.stdout.includes("git ignores"), kept.stdout);
 });

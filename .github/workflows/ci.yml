@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Started by hand before a release, it runs here what the public repository runs (TD-56, item 4).
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,9 +17,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # In a private repository it runs on Linux only, since macOS uses up the free minutes there ten times as fast.
-        os: ${{ fromJSON(github.event.repository.private && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest"]') }}
-        node: [22, 24]
+        # In a private repository a change runs on Linux only, since macOS uses up the free minutes there ten times as
+        # fast. A run started by hand there runs on both, as each run does in the public repository.
+        os: ${{ fromJSON(github.event.repository.private && github.event_name != 'workflow_dispatch' && '["ubuntu-latest"]' || '["ubuntu-latest", "macos-latest"]') }}
+        # The release lines of Node that are supported (TD-56, item 2).
+        node: [22, 24, 26]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,11 +32,18 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      - name: Make the package as the publish would
+        # The command of the publish workflow, as a dry run, so that a fault in it shows before a release (S-064).
+        # --force: between releases the version is on npm already, and the publish itself checks that it is new.
+        run: |
+          version=$(node -p "require('./package.json').version")
+          case "$version" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish --dry-run --force --access public --tag "$tag"
 
   # Windows is not a supported platform in v0.1 (TD-23). This job shows where it stands and never fails the build.
   windows:
     name: windows-latest, Node 24 (informational)
-    if: ${{ !github.event.repository.private }}
+    if: ${{ !github.event.repository.private || github.event_name == 'workflow_dispatch' }}
     runs-on: windows-latest
     continue-on-error: true
     steps:

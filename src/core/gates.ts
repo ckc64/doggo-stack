@@ -3,7 +3,7 @@
 // DOGGO Stack runs each check itself and trusts only its exit code (TD-27): it parses no test report. Each check runs
 // through the shell in a process group of its own, so that a time limit or Ctrl-C stops everything the check started.
 // Its output is kept for the log on disk, and the agent sees only a summary inside a budget of 300 tokens.
-import { spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { commandsIn, cutText } from "./command.ts";
 import { FILES_PLACEHOLDER } from "./config.ts";
 
@@ -70,6 +70,17 @@ class Kept {
   }
 }
 
+// Once DOGGO Stack has been told to stop, a later stop signal must not end it before it has stopped its checks and
+// said so (F-71): Ctrl-C pressed twice, or passed on by a copy that handed the command over while the terminal sent
+// it too. From then on each one is taken calmly. A listener does not keep the process alive, so it still ends.
+const calm = () => {};
+export function stayCalmUntilTheEnd(): void {
+  if (toldToStop()) return;
+  process.on("SIGINT", calm);
+  process.on("SIGTERM", calm);
+}
+export const toldToStop = () => process.listeners("SIGINT").includes(calm);
+
 // Stops a check and everything it started. Its group, on macOS and Linux. Its tree, on Windows.
 function stopAll(pid: number, signal: NodeJS.Signals): void {
   if (!POSIX) {
@@ -96,21 +107,7 @@ export function runCheck(root: string, command: string, timeoutMs: number, grace
       error: null,
     };
     let ms: number | null = null;
-    // A check is a run of its own. Node's test runner marks the processes it starts, and a check that inherited
-    // the mark, from a test run that started DOGGO Stack, would skip its own test files and pass.
-    const { NODE_TEST_CONTEXT: _, ...env } = process.env;
-    // A check gets no input: one that waits for it would wait for ever.
-    const child = spawn(command, {
-      cwd: root,
-      env,
-      shell: true,
-      stdio: ["ignore", "pipe", "pipe"],
-      detached: POSIX,
-      windowsHide: true,
-    });
-    child.stdout?.on("data", (chunk: Buffer) => kept.add(chunk));
-    child.stderr?.on("data", (chunk: Buffer) => kept.add(chunk));
-
+    let child: ChildProcess;
     const timers: NodeJS.Timeout[] = [];
     let stopping = false;
     const stop = () => {
@@ -120,27 +117,54 @@ export function runCheck(root: string, command: string, timeoutMs: number, grace
       stopAll(pid, "SIGTERM");
       timers.push(setTimeout(() => stopAll(pid, "SIGKILL"), graceMs));
     };
+    // The check is in a group of its own, so the terminal's Ctrl-C does not reach it. It is passed on. This listens
+    // before the check starts: a stop signal in the moment after it had started would end DOGGO Stack without a word,
+    // and leave the check running (S-062). A signal is acted on in a later turn, so the check has started by then.
+    const interrupt = () => {
+      run.interrupted = true;
+      stayCalmUntilTheEnd();
+      stop();
+    };
+    process.on("SIGINT", interrupt);
+    process.on("SIGTERM", interrupt);
+    const unlisten = () => {
+      process.off("SIGINT", interrupt);
+      process.off("SIGTERM", interrupt);
+    };
+
+    // A check is a run of its own. Node's test runner marks the processes it starts, and a check that inherited
+    // the mark, from a test run that started DOGGO Stack, would skip its own test files and pass.
+    const { NODE_TEST_CONTEXT: _, ...env } = process.env;
+    try {
+      // A check gets no input: one that waits for it would wait for ever.
+      child = spawn(command, {
+        cwd: root,
+        env,
+        shell: true,
+        stdio: ["ignore", "pipe", "pipe"],
+        detached: POSIX,
+        windowsHide: true,
+      });
+    } catch (error) {
+      // Such as a command too long for the system. What is not running is not listened for.
+      unlisten();
+      throw error;
+    }
+    child.stdout?.on("data", (chunk: Buffer) => kept.add(chunk));
+    child.stderr?.on("data", (chunk: Buffer) => kept.add(chunk));
     timers.push(
       setTimeout(() => {
         run.timedOut = true;
         stop();
       }, timeoutMs),
     );
-    // The check is in a group of its own, so the terminal's Ctrl-C does not reach it. It is passed on.
-    const interrupt = () => {
-      run.interrupted = true;
-      stop();
-    };
-    process.on("SIGINT", interrupt);
-    process.on("SIGTERM", interrupt);
 
     let settled = false;
     const finish = () => {
       if (settled) return;
       settled = true;
       for (const timer of timers) clearTimeout(timer);
-      process.off("SIGINT", interrupt);
-      process.off("SIGTERM", interrupt);
+      unlisten();
       child.stdout?.destroy();
       child.stderr?.destroy();
       resolve({ ...run, ms: ms ?? performance.now() - started, output: kept.bytes() });

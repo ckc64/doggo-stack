@@ -14,7 +14,13 @@ export interface TerminalRun {
   asked: string[];
 }
 
-export async function atTerminal(cwd: string, args: string[], answers: Answer[] = []): Promise<TerminalRun> {
+// With `agentShell`, the terminal is one in a shell that Claude Code started.
+export async function atTerminal(
+  cwd: string,
+  args: string[],
+  answers: Answer[] = [],
+  { agentShell = false } = {},
+): Promise<TerminalRun> {
   const stdout: string[] = [];
   const stderr: string[] = [];
   const asked: string[] = [];
@@ -29,6 +35,7 @@ export async function atTerminal(cwd: string, args: string[], answers: Answer[] 
     cwd,
     nodeVersion: process.versions.node,
     terminal: true,
+    agentShell,
   };
   const status = await main(args, io);
   return { status, stdout: stdout.join("\n"), stderr: stderr.join("\n"), asked };

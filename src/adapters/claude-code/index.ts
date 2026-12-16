@@ -2,7 +2,7 @@
 // It returns a plan and writes nothing: core applies the plan, records it and reverses it.
 
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { Adapter, Bundle, FileOp, NeutralEvent, UnattendedView } from "../../core/adapter.ts";
 import { readProjectFile, UnsafePathError } from "../../core/fsx.ts";
 import type { ToolCall } from "../../core/guard.ts";
@@ -97,6 +97,25 @@ export const claudeCode: Adapter = {
   id: ID,
   name: "Claude Code",
   settings: SETTINGS,
+  // Claude Code sets it to 1 in every shell its Bash tool starts.
+  shellMark: "CLAUDECODE",
+
+  // The native program is named claude, as the editors' extensions run it too, and its own installer runs it through a
+  // link named claude to a file named for its version. The one npm installs is a script named claude that node runs.
+  agentProcess(program, commandLine) {
+    if (program === "claude") return true;
+    const words = (commandLine() ?? "").split(/\s+/).filter((word) => word !== "");
+    const claude = (word: string | undefined) => word !== undefined && basename(word) === "claude";
+    if (claude(words[0])) return true;
+    const interpreter = [program, basename(words[0] ?? "")].some((name) => name === "node" || name === "bun");
+    // ps joins the words with spaces, so a script's path with a space in it is read from its start on.
+    const start = words.slice(1).findIndex((word) => !word.startsWith("-"));
+    const script = start < 0 ? "" : words.slice(start + 1).join(" ");
+    // The Agent SDK starts the copy it bundles, as its own cli.js.
+    return (
+      interpreter && (/(^|\/)claude(\s|$)/.test(script) || /@anthropic-ai\/claude-(code|agent-sdk)\//.test(script))
+    );
+  },
 
   detect(root) {
     const paths = OWN_PATHS.filter((path) => existsSync(join(root, path)));

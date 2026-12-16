@@ -312,7 +312,7 @@ test("S-034 AC-1: an unattended run is not armed on changes that are not committ
   const stderr = refusedWith(unattended(root, env));
   assert.match(
     stderr,
-    /The working tree has changes that are not committed: checks\/probe\.js, notes\/draft\.md\. Commit them or stash them, so that everything the run changes is its own work\.\n$/,
+    /The working tree has changes that are not committed: checks\/probe\.js, notes\/draft\.md\. A person commits them or stashes them, so that everything the run changes is its own work\.\n$/,
   );
   assert.doesNotMatch(stderr, /ran\.txt/, "git ignores it");
   assert.equal(firstDifference(before, snapshot(root)), null);
@@ -395,7 +395,7 @@ test("S-034 AC-5: every failing precondition is named with what to do, nothing c
   const stderr = refusedWith(unattended(root, fakeClaude(t, "2.0.30 (Claude Code)")));
   assert.match(
     stderr,
-    /The working tree has changes that are not committed: .* Commit them or stash them, .* Claude Code 2\.0\.30 lacks what unattended mode needs: .* Update Claude Code to \S+ or later\.\n$/,
+    /The working tree has changes that are not committed: .* A person commits them or stashes them, .* Claude Code 2\.0\.30 lacks what unattended mode needs: .* Update Claude Code to \S+ or later\.\n$/,
   );
   assert.equal(firstDifference(before, snapshot(root)), null);
   commitAll(root);
@@ -775,4 +775,26 @@ test("S-041 AC-4: a secret that reached a commit anyway is found afterwards: the
   const { blocker } = endedBlocked(root);
   assert.match(blocker.reason, /^The commit of S-001 holds certs\/dev\.pem/);
   assert.match(blocker.do, /git reset --soft [0-9a-f]{12}/);
+});
+
+test("S-065: a commit that amends the one the run was on, or two commits, end the run, however the command was written", async (t) => {
+  for (const command of [
+    "git add -A && git commit -q --amen --no-edit",
+    'git add test && git commit -qm "S-001: part" && git add -A && git commit -qm "S-001: rest"',
+  ]) {
+    const { root } = await atCommit(t);
+    shellIn(root, command);
+    const after = nextJson(root);
+    assert.equal(after.action, "stop", command);
+    assert.match(
+      String(after.reason),
+      /^The commit of S-001 is not one new commit on top of [0-9a-f]{12}, the commit the run was on when S-001 was Done: it was amended, or is more than one\.$/,
+      command,
+    );
+    const { blocker } = endedBlocked(root);
+    assert.match(
+      blocker.do,
+      /A person compares "git log" with [0-9a-f]{12}, and puts S-001's work in one commit on top of it\./,
+    );
+  }
 });

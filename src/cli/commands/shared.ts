@@ -102,7 +102,8 @@ export function projectRoot(io: Io, label: string): string | null {
 }
 
 // Says why, and returns true, when no person can answer at this terminal. Approvals, the baseline, sign off and
-// unblocking each need a person, and an agent's yes is never taken for one (T9, TD-47 item 20).
+// unblocking each need a person, and an agent's yes is never taken for one (T9, TD-47 item 20). Nor is a terminal in a
+// shell that Claude Code started, which the agent can have made (S-065).
 export function needsPerson(
   io: Io,
   label: string,
@@ -110,9 +111,10 @@ export function needsPerson(
   command: string,
   nothing = "Nothing was changed.",
 ): boolean {
-  if (io.terminal) return false;
+  if (io.terminal && !io.agentShell) return false;
+  const why = io.terminal ? "and Claude Code started this shell" : "and this is not one";
   io.err(
-    `${named(label)}: ${doing} needs a person at a terminal, and this is not one. ${nothing} ` +
+    `${named(label)}: ${doing} needs a person at a terminal, ${why}. ${nothing} ` +
       `Run "${cli(command)}" yourself, in a terminal.`,
   );
   return true;

@@ -5,7 +5,7 @@ import { standing } from "../../core/capabilities.ts";
 import { cli, npx } from "../../core/command.ts";
 import { type Detection, detect, installState, MIN_NODE_MAJOR } from "../../core/detect.ts";
 import { withProject } from "../../core/fsx.ts";
-import { checkInstall, type Finding, restoreCommand } from "../../core/health.ts";
+import { checkInstall, type Finding, ignoredInstall, restoreCommand } from "../../core/health.ts";
 import { LEGACY_FOUND, LEGACY_NEXT } from "../../core/legacy.ts";
 import { linterNotes } from "../../core/linters.ts";
 import { commit, type Manifest, readManifest } from "../../core/manifest.ts";
@@ -215,7 +215,7 @@ function install(repair: boolean, io: Io): { status: number; root: string | null
     }
   } else {
     const manifest = readManifest(base);
-    if (manifest) findings.push(...checkInstall(base, manifest));
+    if (manifest) findings.push(...checkInstall(base, manifest), ...ignoredInstall(base, manifest));
     if (manifest && install.state === "current") {
       const extra = unrecorded(base, manifest);
       findings.push(...extra.findings);

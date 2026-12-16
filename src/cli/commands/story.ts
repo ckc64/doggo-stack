@@ -13,6 +13,7 @@ import { blockerChangeFor, blockerTextProblem, checkpointChange } from "../../co
 import { takeFingerprint } from "../../core/fingerprint.ts";
 import { applyTransaction, withProject } from "../../core/fsx.ts";
 import {
+  checkpointNumbers,
   checkpointOf,
   findStory,
   LedgerError,
@@ -114,7 +115,7 @@ function storyNew(args: string[], io: Io): number {
   return withProject(root, "story new", (recovered) => {
     reportRecovery(io, recovered);
     const folder = storiesFolder(root);
-    const id = nextStoryId(takenNumbers(root, folder));
+    const id = nextStoryId([...takenNumbers(root, folder), ...checkpointNumbers(root)]);
     const path = `${folder}/${id}-${slugify(title)}.md`;
     const content = newStoryText(id, title);
     // A title that would not read back as written is caught here, before anything is written.

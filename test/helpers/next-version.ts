@@ -45,7 +45,7 @@ function swapped(text: string, from: RegExp, to: string): string {
 }
 
 // That version's runtime. With `steps` false only the local records are of a new schema. With `terminal` it takes its
-// input for a person's at a terminal, as atTerminal does for this version's source.
+// input for a person's at a terminal of their own, as atTerminal does for this version's source.
 export interface NextOptions {
   steps?: boolean;
   terminal?: boolean;
@@ -59,7 +59,11 @@ export function nextRuntime({ steps = true, terminal = false }: NextOptions = {}
       /var MIGRATIONS = \{\s*manifest: \[\],\s*approvals: \[\],\s*config: \[\]\s*\};/,
       `var MIGRATIONS = ${STEPS};`,
     );
-  if (terminal) text = swapped(text, /process\.stdin\.isTTY === true && process\.stdout\.isTTY === true/, "true");
+  if (terminal) {
+    text = swapped(text, /process\.stdin\.isTTY === true && process\.stdout\.isTTY === true/, "true");
+    // A person's own terminal, wherever the tests run: not a shell that Claude Code started (S-065).
+    text = swapped(text, /inAgentShell\(process\.env, process\.pid, adapters\)/, "false");
+  }
   text = swapped(text, /var RECORD_SCHEMA = 1;/, "var RECORD_SCHEMA = 2;");
   return swapped(text, /var CACHE_SCHEMA = 1;/, "var CACHE_SCHEMA = 2;");
 }

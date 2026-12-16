@@ -1,12 +1,13 @@
 // The handover (TD-06, S-048). A copy of DOGGO Stack that is not the project's own, as `npx` starts one, hands a
 // command over to the runtime the project has pinned, so that everyone on the project gets the same behaviour whatever
 // npx has fetched. A runtime that is not the one on record is not run.
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cli, named, npx, RUNTIME_PATH } from "../core/command.ts";
 import { repositoryOf } from "../core/detect.ts";
 import { pendingRecovery, readProjectFile, UnsafePathError, withProject } from "../core/fsx.ts";
+import { stayCalmUntilTheEnd } from "../core/gates.ts";
 import { hashContent } from "../core/hash.ts";
 import { MANIFEST_PATH } from "../core/manifest.ts";
 import { bundled, isPinned, runtimeBytes } from "../core/runtime.ts";
@@ -122,8 +123,10 @@ export async function handOver(
 // process's to act on: this one waits for it to end, and ends as it did.
 function run(runtime: string, argv: string[], cwd: string): Promise<number> {
   return new Promise((done, fail) => {
-    const child = spawn(process.execPath, [runtime, ...argv], { cwd, stdio: "inherit" });
-    // At a terminal Ctrl-C reaches both, and passed on it would reach the runtime twice.
+    let child: ChildProcess;
+    // At a terminal Ctrl-C reaches both, and passed on it would reach the runtime twice. This listens before the
+    // runtime starts: a stop signal in the moment after it had started would end this copy and leave the runtime
+    // running (S-062). A signal is acted on in a later turn, so the runtime has started by then.
     const pass = (signal: NodeJS.Signals) => {
       if (signal !== "SIGINT" || !process.stdin.isTTY) child.kill(signal);
     };
@@ -133,11 +136,22 @@ function run(runtime: string, argv: string[], cwd: string): Promise<number> {
       process.off("SIGINT", pass);
       process.off("SIGTERM", pass);
     };
+    try {
+      child = spawn(process.execPath, [runtime, ...argv], { cwd, stdio: "inherit" });
+    } catch (error) {
+      end();
+      fail(error);
+      return;
+    }
     child.on("error", (error) => {
       end();
       fail(error);
     });
     child.on("close", (code, signal) => {
+      // A runtime that ended on its own has said what happened, also when it was told to stop. All that is left is to
+      // pass on how it ended, which a stop signal must not cut short. That holds whether or not this copy has seen the
+      // signal yet: one sent to both can reach the runtime first (S-062).
+      if (!signal) stayCalmUntilTheEnd();
       end();
       if (signal) process.kill(process.pid, signal);
       done(code ?? EXIT.failed);

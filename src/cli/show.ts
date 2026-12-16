@@ -142,7 +142,7 @@ export function gateLines(gates: Gate[]): string[] {
 }
 
 // How the gates get approved in this run of `init`: by confirming the plan, or not at all, and why not.
-export type ApprovalRoute = "confirm" | "yes" | "no-terminal";
+export type ApprovalRoute = "confirm" | "yes" | "no-terminal" | "agent-shell";
 
 function approvalLine(view: GateView, route: ApprovalRoute): string {
   const { state, date, why } = view.approval;
@@ -152,6 +152,8 @@ function approvalLine(view: GateView, route: ApprovalRoute): string {
   if (state === "unreadable") return why ?? "";
   if (route === "yes")
     return `With --yes they are written but not approved, because approving needs a person at a terminal. Run "${cli("gate approve")}" there.`;
+  if (route === "agent-shell")
+    return `Claude Code started this shell, so they are written but not approved. Run "${cli("gate approve")}" in a terminal of your own.`;
   if (route === "no-terminal")
     return `This is not a terminal, so they are written but not approved. Run "${cli("gate approve")}" in a terminal.`;
   return `Confirming this plan approves them. To change them later, edit ${CONFIG_PATH}, then run "${cli("gate approve")}" in a terminal.`;

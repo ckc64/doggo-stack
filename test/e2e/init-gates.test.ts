@@ -97,6 +97,19 @@ test("AC-3: confirming the plan at a terminal approves the gates it showed, and 
   assert.ok(!/not approved/.test(again.stdout));
 });
 
+test("S-065: at a terminal in a shell that Claude Code started, init writes the gates but does not approve them", async (t) => {
+  const root = project(t);
+  const result = await atTerminal(root, ["init"], ["y"], { agentShell: true });
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(result.asked, ["Write these changes? [y/N] "]);
+  assert.match(
+    result.stdout,
+    /^ {2}Claude Code started this shell, so they are written but not approved\. Run "npx doggo-stack gate approve" in a terminal of your own\.$/m,
+  );
+  assert.deepEqual(readConfig(root).gates, PROPOSED);
+  assert.ok(!approved(root));
+});
+
 test("AC-3: with --yes the gates are written but not approved, and the output says to run gate approve", async (t) => {
   for (const run of [
     (root: string) => runCli(root, ["init", "--yes"]),

@@ -6,14 +6,14 @@ DOGGO Stack gives Claude Code a workflow that ends in proof. You agree on what a
 
 It works in a git project of any language whose checks run from the command line. It calls no AI model itself, needs no account and sends nothing anywhere.
 
-> **Status:** a pre-release. The package is not on npm yet, so the `npx` commands below start to work with the first release. Until then, clone this repository, run `npm ci` and `npm run build` in it, and use `node <the clone>/dist/doggo-stack.mjs` where this page says `npx doggo-stack` or `npx doggo-stack@latest`, and where DOGGO Stack prints such a command itself.
+> **Status:** an early release. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What you need
 
-- Node 22 or later, to run DOGGO Stack itself. Your project can be in any language.
+- Node 22 or later, to run DOGGO Stack itself. It is checked on Node 22, 24 and 26. Your project can be in any language.
 - git, with your project in a git repository.
 - macOS or Linux. Windows is not supported yet.
-- Claude Code. DOGGO Stack was checked on version 2.1.340. On an older one, `doctor` (below) says what is missing and what you lose by it.
+- Claude Code 2.1.340 or later. On an older one some parts do not work, and `doctor` (below) says which, and what you lose by it.
 
 ## Install
 
@@ -70,7 +70,7 @@ node .doggo-stack/bin/doggo-stack.mjs status
    node .doggo-stack/bin/doggo-stack.mjs gate approve
    ```
 
-   It shows the commands and asks. If one of them fails on your code as it is today, then before you start a story run `node .doggo-stack/bin/doggo-stack.mjs gate baseline`. It records what fails already, so that your first story is not held up by it. Put such a check right soon: while it fails, a new failure inside it cannot be seen.
+   It shows the commands and asks. If one of them fails on your code as it is today, then before you start a story run `node .doggo-stack/bin/doggo-stack.mjs gate baseline`. It records what fails already, so that your first story is not held up by it. Put such a check right soon: while it fails, a new failure inside it cannot be seen. The first gate run in which it passes takes it out of the baseline, so that a failure of it from then on stops the gate.
 
 2. **Plan something small.** In Claude Code, type `/chew` and what you want, such as:
 
@@ -80,7 +80,7 @@ node .doggo-stack/bin/doggo-stack.mjs status
 
    It asks about what you left open, then writes one or more stories with their criteria.
 
-3. **Approve the story.** Read its criteria: they are what "done" will mean. Then run the line that `/chew` gives you, such as:
+3. **Approve the story.** Read its criteria: they are what "done" will mean. Then approve it in a terminal of your own. `/chew` gives the command with the short name `doggo-stack`, which works only where a program of that name is installed, so run it in this form:
 
    ```sh
    node .doggo-stack/bin/doggo-stack.mjs story approve S-001
@@ -122,7 +122,7 @@ Lost the thread, or back after a break? Type `/unleash`. It reads where things s
 - **A run ends while you are away.** `/unleash` works in runs of up to 60 minutes, and the time you take to answer counts too. Nothing is lost: type `/unleash` again. The first time may only close the old run, and the next goes on from there. To allow more time, set `maxMinutes` under `loop` in the same file.
 - **Pasting several commands at once.** An approval or a sign off asks a question, and takes the next pasted line as the answer. Run it alone, or join the lines with `&&`.
 - **A review finding that is wrong.** A serious one holds the story back until the code changes. Where the reviewer was mistaken, set it aside in your terminal, such as with `node .doggo-stack/bin/doggo-stack.mjs story set-aside S-001`.
-- **A story that says it waits for you.** Approving, signing off, setting a finding aside and unblocking work only in a terminal, typed by a person. Claude Code cannot do them for you.
+- **A story that says it waits for you.** Approving, signing off, setting a finding aside and unblocking work only in a terminal, typed by a person. They refuse to run in a shell that Claude Code started, even one with a terminal, so Claude Code cannot do them for you. Run them in a terminal of your own.
 - **A command is refused.** By default, Claude Code asks you before it deletes a folder, or adds a dependency with a package manager that DOGGO Stack knows, and it never merges a pull request with `gh`, or pushes to your main branch. [The guide](docs/UNATTENDED.md#what-a-run-never-does) has the rest, and what these rules do not see. The list is `policy` in `.doggo-stack/config.json`, and it is yours to change. Afterwards run `npx doggo-stack@latest update`, which brings Claude Code's own permission rules into line with it.
 
 If something else looks wrong, run `node .doggo-stack/bin/doggo-stack.mjs doctor`. It says what it found and what to do about it.

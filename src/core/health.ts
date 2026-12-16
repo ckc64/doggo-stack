@@ -6,7 +6,14 @@ import { gitRead, installState } from "./detect.ts";
 import { readProjectFile, UnsafePathError } from "./fsx.ts";
 import { shellWord } from "./gates.ts";
 import { hashContent } from "./hash.ts";
-import { type Entry, type FileEntry, type Manifest, type MergedEntry, readManifest } from "./manifest.ts";
+import {
+  type Entry,
+  type FileEntry,
+  MANIFEST_PATH,
+  type Manifest,
+  type MergedEntry,
+  readManifest,
+} from "./manifest.ts";
 import { entryName, merge } from "./merge.ts";
 
 // One thing that is wrong, and the one thing to do about it.
@@ -159,6 +166,29 @@ function reformattedFinding(root: string, runtime: string, changed: FileEntry[])
       `Commit the ${copy ? "others" : "files"} as they are, so that no edit of your own is lost. Then ${back}. ` +
       `After that, "git diff HEAD -- <file>"${copy ? ", or your copy," : ""} shows what a file held`,
   };
+}
+
+// The files of an install that git ignores, so that a commit leaves them out and a clone of the project lacks them: in a
+// project that ignores every folder named bin, the runtime that the hooks run (S-065). Each comes with the line that
+// keeps it, for the folder git ignores, since a file in an ignored folder cannot be kept on its own.
+export function ignoredInstall(root: string, manifest: Manifest): Finding[] {
+  const ignored = ignoredByGit(root, [MANIFEST_PATH, ...manifest.entries.map((entry) => entry.path)]);
+  if (ignored.length === 0) return [];
+  const lines = [...new Set(ignored.map((path) => keepLine(root, path)))];
+  return [
+    {
+      text: `git ignores ${ignored.join(", ")}, so a commit leaves ${ignored.length === 1 ? "it" : "them"} out, and DOGGO Stack does not work in a clone of the project`,
+      next: `Add ${lines.length === 1 ? "this line" : "these lines"} at the end of .gitignore, then commit the files: ${lines.join(" ")}`,
+    },
+  ];
+}
+function keepLine(root: string, path: string): string {
+  const parts = path.split("/");
+  for (let at = 1; at < parts.length; at += 1) {
+    const folder = `${parts.slice(0, at).join("/")}/`;
+    if (ignoredByGit(root, [folder]).length > 0) return `!/${folder}`;
+  }
+  return `!/${path}`;
 }
 
 export function checkInstall(root: string, manifest: Manifest): Finding[] {

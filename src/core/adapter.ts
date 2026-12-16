@@ -70,6 +70,12 @@ export interface Adapter {
   name: string;
   // The agent's own settings files. A story that changes one needs a person's confirmation at Done (TD-35 item 5).
   settings: string[];
+  // The variable the agent sets in the environment of each shell it starts. A person's command refuses to run where it
+  // is set, even at a terminal, and the guard refuses a command line that names it (S-065).
+  shellMark: string;
+  // Whether a process is the agent itself, by the name of its program and, for one that an interpreter such as node
+  // runs, by its command line, which is asked for only then. A person's command refuses to run under it (S-065).
+  agentProcess(program: string, commandLine: () => string | null): boolean;
   detect(root: string): AgentSetup;
   capabilities(): Capability[];
   // The installed agent's version. Null when the agent cannot be found, or does not say.

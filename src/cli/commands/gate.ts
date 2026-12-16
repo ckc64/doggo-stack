@@ -245,15 +245,28 @@ function filesGate(gates: Gate[], story: StoryFile): Gate {
 }
 
 // The baseline, where it was taken with the gates as they are now (TD-46 item 6).
-function baselineNow(root: string, gates: string): { failing: Set<string>; note: string | null } {
+function baselineNow(
+  root: string,
+  gates: string,
+): { failing: Set<string>; note: string | null; evidence: Evidence | null } {
   const read = readEvidence(root, null, "baseline", { fingerprint: "", gates, spec: null });
   const problem = baselineProblem(read);
   if (problem)
     return {
       failing: new Set(),
       note: `The baseline ${problem}, so it is not used. Take it again in a terminal with "${cli("gate baseline")}".`,
+      evidence: null,
     };
-  return { failing: new Set(failingIn(read) ?? []), note: null };
+  const evidence = read.state === "current" || read.state === "stale" ? read.evidence : null;
+  return { failing: new Set(failingIn(read) ?? []), note: null, evidence };
+}
+
+// The baseline without the checks that passed now. A check that passes has been put right, so a failure of it from now
+// on is a new one, and stops the gate. Null when none of them passed.
+function baselineWithout(baseline: Evidence | null, passing: string[]): Evidence | null {
+  if (!baseline || passing.length === 0) return null;
+  const failing = (baseline.detail.failing as string[]).filter((name) => !passing.includes(name));
+  return { ...baseline, outcome: failing.length === 0 ? "pass" : "fail", detail: { ...baseline.detail, failing } };
 }
 
 // Why a baseline on record is not used, after its name. Null for one that is used, and where there is none.
@@ -314,12 +327,14 @@ function record(
   checks: CheckSummary[],
   after: Fingerprint,
   seen?: GateSeen | null,
+  baseline: Evidence | null = null,
 ): string | null {
   const logs = logChanges(root, evidence.story, evidence.kind, checks);
   return withProject(root, command, () => {
     const loop = seen === undefined ? { writes: [], note: null } : countInLoop(root, evidence.story, seen);
+    const also = baseline ? [evidenceChange(baseline)] : [];
     applyTransaction(root, command, {
-      writes: [evidenceChange(evidence), ...logs.writes, after.cache, ...loop.writes],
+      writes: [evidenceChange(evidence), ...also, ...logs.writes, after.cache, ...loop.writes],
       removes: logs.removes,
     });
     return loop.note;
@@ -439,7 +454,18 @@ async function gateRun(args: string[], io: Io): Promise<number> {
       storyTests: storyTests ? storyTests.story.tests : [],
     },
   };
-  const loopNote = record(root, "gate", evidence, checks, after, gateSeen(checks));
+  const cleared = checks
+    .filter((check) => check.result === "pass" && baseline.failing.has(check.name))
+    .map((check) => check.name);
+  const loopNote = record(
+    root,
+    "gate",
+    evidence,
+    checks,
+    after,
+    gateSeen(checks),
+    baselineWithout(baseline.evidence, cleared),
+  );
 
   const counts = (["pass", "fail", "baseline", "not-run"] as const)
     .map((result) => [result, checks.filter((check) => check.result === result).length] as const)
@@ -453,6 +479,10 @@ async function gateRun(args: string[], io: Io): Promise<number> {
   if (inBaseline.length > 0)
     notes.push(
       `${inBaseline.join(", ")} failed as in the baseline, which does not stop the gate. A new failure inside a check that already fails cannot be seen, because only exit codes are read.`,
+    );
+  if (cleared.length > 0)
+    notes.push(
+      `${cleared.join(", ")} passed, so ${cleared.length === 1 ? "it is" : "they are"} out of the baseline now: a failure of ${cleared.length === 1 ? "it" : "them"} from now on stops the gate.`,
     );
   if (baseline.note && checks.some((check) => check.result === "fail")) notes.push(baseline.note);
   notes.push(...changedNote(changed), ...approvalNote(root, hash));
@@ -602,6 +632,8 @@ async function gateBaseline(args: string[], io: Io): Promise<number> {
       timeoutMinutes: gate.timeoutMinutes,
       log: logPath(null, "baseline", gate.name),
     });
+    // Stopped, it runs nothing more: what was not run cannot be recorded as failing.
+    if (run.interrupted) break;
   }
   if (interruptedRun(io, checks)) return EXIT.failed;
   const after = takeFingerprint(root);

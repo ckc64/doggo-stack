@@ -7,6 +7,7 @@ import { cli, named, npx } from "../../core/command.ts";
 import { propose } from "../../core/config.ts";
 import { detect } from "../../core/detect.ts";
 import { type FileChange, withProject } from "../../core/fsx.ts";
+import { ignoredInstall } from "../../core/health.ts";
 import { LEGACY_FOUND, LEGACY_NEXT } from "../../core/legacy.ts";
 import { linterNotes } from "../../core/linters.ts";
 import { commit, readManifest } from "../../core/manifest.ts";
@@ -14,7 +15,16 @@ import { planInstall } from "../../core/plan.ts";
 import { version } from "../../core/version.ts";
 import { adapters } from "../adapters.ts";
 import { EXIT, type Io, parseFlags, saidYes } from "../io.ts";
-import { counted, type GateView, gateView, grouped, showGates, showLinters, showPlan } from "../show.ts";
+import {
+  type ApprovalRoute,
+  counted,
+  type GateView,
+  gateView,
+  grouped,
+  showGates,
+  showLinters,
+  showPlan,
+} from "../show.ts";
 import { cannotRun, recoverFirst, shippedOps, signature } from "./shared.ts";
 
 // The gates can be approved here when there are some, they can be read, and nothing approves them yet.
@@ -74,8 +84,16 @@ export function init(args: string[], io: Io): number {
   const linters = linterNotes(root, plan.items);
   showLinters(io, linters);
   if (linters.length > 0) io.out("");
-  // How the gates would be approved: by confirming here, or not at all, and why.
-  const how = dryRun || (io.terminal && !flags.has("--yes")) ? "confirm" : flags.has("--yes") ? "yes" : "no-terminal";
+  // How the gates would be approved: by confirming here, or not at all, and why. A terminal in a shell that the agent
+  // started is not a person's (S-065).
+  const how: ApprovalRoute =
+    dryRun || (io.terminal && !io.agentShell && !flags.has("--yes"))
+      ? "confirm"
+      : flags.has("--yes")
+        ? "yes"
+        : io.terminal
+          ? "agent-shell"
+          : "no-terminal";
   showGates(io, gates, how);
 
   if (plan.collisions.length > 0) {
@@ -133,6 +151,9 @@ export function init(args: string[], io: Io): number {
   io.out(
     `Commit these files so that everyone on the project gets the same setup. To take DOGGO Stack out again: "${cli("uninstall")}".`,
   );
+  const manifest = readManifest(root);
+  for (const finding of manifest ? ignoredInstall(root, manifest) : [])
+    io.out(`Warning: ${finding.text}. ${finding.next}`);
   // From here a person works in the agent, through the skills (TD-48 item 3).
   io.out("Next, in Claude Code: type /doghouse to finish setting up, then /unleash to start work.");
   return EXIT.ok;

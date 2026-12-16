@@ -266,14 +266,15 @@ test("S-055 AC-5: the README says that nothing is sent anywhere, and no code can
       /\b(fetch|WebSocket|EventSource|XMLHttpRequest)\(|["'](node:)?(https?|http2|net|tls|dgram|dns|dns\/promises|inspector)["']/,
       path,
     );
-  // The programs it starts by name: git and Claude Code to ask them something, and taskkill to stop a check on Windows.
-  // A project's own checks are started as the person wrote them.
+  // The programs it starts by name: git and Claude Code to ask them something, ps to read which processes a person's
+  // command was started from (S-065), and taskkill to stop a check on Windows. A project's own checks are started as the
+  // person wrote them.
   const started = code.flatMap((path) =>
     [...read(join("src", path)).matchAll(/\b(?:spawn|execFile|exec)(?:Sync)?\(\s*["'`]([\w.-]+)/g)].map(
       (found) => found[1] as string,
     ),
   );
-  assert.deepEqual([...new Set(started)].sort(), ["claude", "git", "taskkill"]);
+  assert.deepEqual([...new Set(started)].sort(), ["claude", "git", "ps", "taskkill"]);
 });
 
 test("S-055: the guide has the sandbox let commands run unasked, and says how to try the gates in it and allow what they need", () => {

@@ -3,6 +3,7 @@ import { type Dirent, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cli } from "./command.ts";
 import { readConfig } from "./config.ts";
+import { gitRead } from "./detect.ts";
 import { CHECKPOINTS_DIR, type Checkpoint, checkpointPath, emptyCheckpoint, readCheckpoint } from "./evidence.ts";
 import { readProjectFile } from "./fsx.ts";
 import { parseStory, type Story, StoryError } from "./story.ts";
@@ -23,18 +24,50 @@ export interface StoryFile {
   story: Story;
 }
 
+// The names of a story's files in the stories folder: one, or none when it is not here.
+function storyFileNames(root: string, id: string): string[] {
+  try {
+    return readdirSync(join(root, storiesFolder(root))).filter(
+      (name) => name.startsWith(`${id}-`) && name.endsWith(".md"),
+    );
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
+    return [];
+  }
+}
+const hasStoryFile = (root: string, id: string) => storyFileNames(root, id).length > 0;
+
+// Whether the tip of another branch holds a file of the story, local or remote, and this branch's does not: the story
+// is worked on there. One that this branch holds was deleted here, and one that no branch holds was lost, and either is
+// for a person to put right.
+function storyElsewhere(root: string, id: string): boolean {
+  const folder = `${storiesFolder(root)}/`;
+  const holds = (ref: string) =>
+    (gitRead(root, ["ls-tree", "--name-only", ref, "--", folder]) ?? "").split("\n").some((path) => {
+      const name = path.slice(path.lastIndexOf("/") + 1);
+      return name.startsWith(`${id}-`) && name.endsWith(".md");
+    });
+  if (holds("HEAD")) return false;
+  const refs = gitRead(root, ["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]) ?? "";
+  return refs
+    .split("\n")
+    .filter((ref) => ref !== "" && !ref.endsWith("/HEAD"))
+    .some(holds);
+}
+
+// Whether the story's checkpoint here records a start, which only an approved story gets. A checkpoint that does not
+// read is reported where the checkpoints are read, and is no start here.
+function wasStarted(root: string, id: string): boolean {
+  const read = readCheckpoint(root, id);
+  return read.state === "ok" && read.checkpoint.start !== null;
+}
+
 // The story with this id. Its file is the one whose name starts with the id. A file that does not read as a story
 // is an error with its line, never skipped, because the story it holds may be the one asked for.
 export function findStory(root: string, id: string): StoryFile {
   const folder = storiesFolder(root);
-  let names: string[];
-  try {
-    names = readdirSync(join(root, folder)).filter((name) => name.startsWith(`${id}-`) && name.endsWith(".md"));
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
-    names = [];
-  }
+  const names = storyFileNames(root, id);
   if (names.length === 0) throw new LedgerError(`there is no story ${id} in ${folder}.`);
   if (names.length > 1) throw new LedgerError(`${id} has more than one file in ${folder}: ${names.sort().join(", ")}.`);
   const path = `${folder}/${names[0]}`;
@@ -43,6 +76,24 @@ export function findStory(root: string, id: string): StoryFile {
   const text = file.content.toString("utf8");
   const story = parseStory(text, path);
   if (story.id !== id) throw new StoryError(path, null, `its file name says ${id}, and its id says ${story.id}.`);
+  // Only the CLI marks an approved story Done, and it writes the record with the status: `story new` leaves the record
+  // block empty until then. An approved story that says Done with an empty record or none was set Done some other way,
+  // by any program at all, so it does not read until its status is put back (S-065). So is a started one, whose
+  // approval line was taken out, since only an approved story is started. A story that was never approved and says
+  // Done is work done before or outside the loop, as DOGGO Stack's own first stories were.
+  if (
+    story.status === "Done" &&
+    (story.record ?? "").trim() === "" &&
+    (story.approval !== null || wasStarted(root, id))
+  ) {
+    const line = text.split(/\r?\n/).findIndex((each) => /^status\s*:/.test(each));
+    throw new StoryError(
+      path,
+      line < 0 ? null : line + 1,
+      'the status is Done, but the record that "story done" writes with it is not there. Only the CLI marks an ' +
+        "approved story Done: put back the status the story had before.",
+    );
+  }
   return { path, text, story };
 }
 
@@ -70,6 +121,8 @@ export function startIsOlder(root: string, id: string): boolean {
 }
 
 // The story being worked on: the one whose checkpoint records a start and that is not Done. Null when there is none.
+// A checkpoint whose story has no file here, but that another branch holds, is passed over: the checkpoints are local,
+// and outlast a change of branch to one where the story is not, so that story is not worked on here.
 // `restart` has the stories that were being worked on when DOGGO Stack was updated: their start is out of date, so each
 // is started again before anything else is (S-051). It is empty while a story is started, which is finished first.
 // A checkpoint that cannot be read is an error, because the story it belongs to may be the one being worked on.
@@ -86,6 +139,7 @@ export function underWay(root: string): { started: StoryFile | null; restart: St
     const id = name.slice(0, -".json".length);
     const into = checkpointOf(root, id).start !== null ? started : startIsOlder(root, id) ? older : null;
     if (!into) continue;
+    if (!hasStoryFile(root, id) && storyElsewhere(root, id)) continue;
     const file = findStory(root, id);
     if (file.story.status !== "Done") into.push(file);
   }
@@ -162,6 +216,19 @@ function frontMatterNumber(text: string): number | null {
     if (match) return Number(match[1]);
   }
   return null;
+}
+
+// The numbers of the stories that have a checkpoint here. A checkpoint outlasts a change of branch, so its story may be
+// on another branch, and a new story here does not take its number.
+export function checkpointNumbers(root: string): number[] {
+  try {
+    return readdirSync(join(root, CHECKPOINTS_DIR)).flatMap((name) => {
+      const found = /^S-(\d+)\.json$/.exec(name);
+      return found ? [Number(found[1])] : [];
+    });
+  } catch {
+    return [];
+  }
 }
 
 // Every story number in use in the folder, from file names and from the ids inside the files.

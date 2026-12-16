@@ -59,6 +59,16 @@ export function checkCommit(root: string, awaited: AwaitedCommit, secrets: reado
         reason: `the commit of ${story} holds ${holding(secret)}`,
         todo: `${undo}, then take ${secret.length === 1 ? "it" : "them"} out, and commit again. ${unblock(story)}`,
       };
+    // One commit on top of the one the run was on at Done: not an amended commit, nor two, however the command that
+    // made it was written (S-065). A commit on another branch that points at the same commit is the guard's to refuse,
+    // which it does for a change of branch on the commit's line.
+    const parent = gitRead(root, ["rev-parse", "--verify", "-q", "HEAD^"]);
+    if (parent !== awaited.head)
+      return {
+        state: "failed",
+        reason: `the commit of ${story} is not one new commit on top of ${awaited.head.slice(0, 12)}, the commit the run was on when ${story} was Done: it was amended, or is more than one`,
+        todo: `Nothing was pushed. A person compares "git log" with ${awaited.head.slice(0, 12)}, and puts ${story}'s work in one commit on top of it. ${unblock(story)}`,
+      };
     if (changed.length > 0)
       return {
         state: "failed",

@@ -43,7 +43,7 @@ export function cleanTree(root: string): Refusal | null {
   const rest = changed.length > NAMED ? `, and ${changed.length - NAMED} more` : "";
   return {
     reason: `the working tree has changes that are not committed: ${named}${rest}`,
-    todo: "Commit them or stash them, so that everything the run changes is its own work.",
+    todo: "A person commits them or stashes them, so that everything the run changes is its own work.",
   };
 }
 

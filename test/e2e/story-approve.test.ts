@@ -367,3 +367,25 @@ test("AC-5: a status of Approved with no approval recorded is not an approval", 
   assert.match(result.stdout, /^Its status says Approved, and no approval is recorded in it\.$/m);
   assert.equal(approvalNow(root).state, "current");
 });
+
+test("S-065: a person's command refuses in a shell that Claude Code started, even at a terminal", async (t) => {
+  for (const [args, label, doing, due] of [
+    [["story", "approve", "S-001"], "story approve", "approving a story", false],
+    [["gate", "approve"], "gate approve", "approving the gates", true],
+  ] as const) {
+    const root = project(t);
+    // Gates that are not approved yet, so that approving them is due.
+    if (due) setGates(root, [...GATES, gate("build", step("build"))], { approved: false });
+    const before = snapshot(root);
+    const result = await atTerminal(root, [...args], ["y"], { agentShell: true });
+    assert.equal(result.status, 1, args.join(" "));
+    assert.deepEqual(result.asked, []);
+    assert.match(
+      result.stderr,
+      new RegExp(`^doggo-stack ${label}: ${doing} needs a person at a terminal, and Claude Code started this shell\\.`),
+    );
+    assert.equal(firstDifference(before, snapshot(root)), null);
+    // At a person's own terminal, the same command asks.
+    assert.notDeepEqual((await atTerminal(root, [...args], [null])).asked, [], args.join(" "));
+  }
+});

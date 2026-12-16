@@ -27,7 +27,7 @@ A few words first, if DOGGO Stack is new to you:
 
 ## What a run never does
 
-- It never approves a story, its criteria or the gates, never signs off a manual criterion, never sets a serious review finding aside, and never unblocks a story. Those commands work only in a terminal, for a person.
+- It never approves a story, its criteria or the gates, never signs off a manual criterion, never sets a serious review finding aside, and never unblocks a story. Those commands work only in a terminal, for a person: they refuse to run in a shell that Claude Code started, even one with a terminal, and the guard refuses a command line that clears Claude Code's mark on that shell. It does not hand a command to a program that runs it outside its own processes either: the guard refuses running tmux, screen, zellij, byobu, dtach, abduco, wezterm, kitty, osascript, at, batch, ssh, crontab, launchctl, systemd-run and `open -a` in an unattended run. These refusals stop mistakes and the plain forms. The agent runs as your own user, so one that sets out to get past them can build a command that no check reads (TD-09). Read what a run did before you push it.
 - It never pushes, and never merges, pulls, rebases or cherry-picks.
 - It never commits without the commit authorisation, and never amends a commit, skips the git hooks, commits on a default branch such as `main` unless you allow that too, or commits a file that looks like a secret, such as `.env` or a private key.
 - It never does what the policy keeps for your approval. By default, that means it does not install or change dependencies, delete folders, run `git reset --hard` or `git clean`, delete a branch, publish, deploy, change infrastructure or reset a database. It does not edit DOGGO Stack's config, your CI configuration or the agent's settings either. With you in the loop, DOGGO Stack's guard asks you first. In an unattended run it refuses, and the run records each command it refused, the reviewer's included.
@@ -75,7 +75,7 @@ The guard reads each command before it runs. It cannot see everything a command 
 
 ## Start the run
 
-Start Claude Code in one of these permission modes: `acceptEdits`, `auto`, `manual` (the mode Claude Code starts in, unless told otherwise) or `dontAsk`. Each was tried on Claude Code 2.1.340, and in each the guard refused a command that deletes a folder, and the folder stayed. A run will not start in any other mode, such as `plan`.
+Start Claude Code in one of these permission modes: `acceptEdits`, `auto`, `manual` (the mode Claude Code starts in, unless told otherwise) or `dontAsk`. Each was tried on Claude Code 2.1.340, and in each the guard refused a command that deletes a folder, and the folder stayed. A run will not start in `plan` mode, where no refusal was seen. It does start in the bypass mode, but that mode is not for a run:
 
 Never use the bypass permission mode, `bypassPermissions` or `--dangerously-skip-permissions`, even though the guard refused there too: it lets through what Claude Code's own ask rules keep for a person, and leaves the guard as the only layer.
 

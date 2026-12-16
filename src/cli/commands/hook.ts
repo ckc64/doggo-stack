@@ -194,6 +194,7 @@ function toolBefore(adapter: Adapter, io: Io): string[] {
     policy,
     workspace,
     settings: adapter.settings,
+    shellMark: adapter.shellMark,
     mode:
       loop.state === "armed"
         ? loop.loop.mode

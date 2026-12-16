@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkpointPath } from "../../src/core/evidence.ts";
+import { RECORD_END, RECORD_NOTICE, RECORD_START } from "../../src/core/story.ts";
 import { writeFiles } from "./fixtures.ts";
 
 export interface StoryOptions {
@@ -44,8 +45,18 @@ export function storyText(options: StoryOptions = {}): string {
     "## Notes",
     `- ${options.notes ?? "Nothing yet."}`,
     "",
+    ...(options.status === "Done" ? [DONE_RECORD, ""] : []),
   ].join("\n");
 }
+
+// The record block that `story done` writes with the status, which a story that is Done holds (S-065).
+export const DONE_RECORD = [RECORD_START, RECORD_NOTICE, "Done on 2026-12-16. Written by a test.", RECORD_END].join(
+  "\n",
+);
+
+// A story's text as `story done` leaves it: the status Done, and the record block at the end.
+export const markDone = (text: string) =>
+  `${text.replace(/^status: .*$/m, "status: Done").replace(/\n*$/, "\n")}\n${DONE_RECORD}\n`;
 
 export const storyPath = (id = "S-001") => `docs/stories/${id}-the-story.md`;
 

@@ -1,16 +1,24 @@
 {
   "name": "doggo-stack",
-  "version": "0.1.0-alpha.2",
-  "private": true,
+  "version": "0.1.0",
   "description": "AI engineering workflow toolkit: a verified story loop for coding agents.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ckc64/doggo-stack.git"
+  },
+  "homepage": "https://github.com/ckc64/doggo-stack#readme",
+  "bugs": {
+    "url": "https://github.com/ckc64/doggo-stack/issues"
+  },
   "type": "module",
   "bin": {
     "doggo-stack": "dist/doggo-stack.mjs"
   },
   "files": [
     "dist",
-    "content"
+    "content",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22"

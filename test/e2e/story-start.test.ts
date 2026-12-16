@@ -1,16 +1,18 @@
 // S-014: `story start` records the start of an approved story, and `story block` and `unblock` set and clear a
 // blocker without resetting anything else.
 import assert from "node:assert/strict";
+import { existsSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { readCheckpoint } from "../../src/core/evidence.ts";
 import { takeFingerprint } from "../../src/core/fingerprint.ts";
 import { startedStory } from "../../src/core/ledger.ts";
 import { runCli } from "../helpers/cli.ts";
-import { writeFiles } from "../helpers/fixtures.ts";
+import { git, writeFiles } from "../helpers/fixtures.ts";
 import { gate, gateCli, gateRepo, nodeTest, step } from "../helpers/gates.ts";
 import { read } from "../helpers/install.ts";
 import { differences, firstDifference, snapshot } from "../helpers/snapshot.ts";
-import { checkpointFile, type StoryOptions, storyPath, writeStory } from "../helpers/stories.ts";
+import { checkpointFile, markDone, type StoryOptions, storyPath, writeStory } from "../helpers/stories.ts";
 import { type Answer, atTerminal } from "../helpers/terminal.ts";
 
 type T = Parameters<typeof gateRepo>[0];
@@ -147,7 +149,7 @@ test("AC-6: one story is started at a time", async (t) => {
   );
   assert.equal(firstDifference(before, snapshot(root)), null);
   // Once the first is Done, the next can start.
-  writeFiles(root, { [storyPath()]: read(root, storyPath()).replace("status: Approved", "status: Done") });
+  writeFiles(root, { [storyPath()]: markDone(read(root, storyPath())) });
   assert.equal(start(root, "S-002").status, 0);
   assert.equal(startedStory(root)?.story.id, "S-002");
 });
@@ -301,7 +303,7 @@ test("AC-7: a story that is not blocked needs no unblock, and a Done story is no
   assert.equal(result.stdout, "S-001 is not blocked. Nothing to do.");
   assert.equal(checkpointFile(root), null);
 
-  writeFiles(root, { [storyPath()]: read(root, storyPath()).replace("status: Approved", "status: Done") });
+  writeFiles(root, { [storyPath()]: markDone(read(root, storyPath())) });
   const done = block(root, ...BLOCK);
   assert.equal(done.status, 1);
   assert.match(done.stderr, /S-001 is Done, so there is nothing to block\./);
@@ -343,4 +345,39 @@ test("the story subcommands are listed when one is mistyped", (t) => {
     result.stderr,
     /unknown subcommand "begin"\. It takes: new, approve, start, block, unblock, verify, signoff, review, set-aside, done\./,
   );
+});
+
+// ---------------------------------------------------------------- S-065: a change of branch
+
+test("S-065: a started story whose file is not in this checkout is passed over, and a new story does not take its number", async (t) => {
+  const root = await project(t);
+  assert.equal(start(root).status, 0);
+  // S-001 is committed on its own branch, and the next story is begun from main, which does not hold it. The
+  // checkpoint of S-001, which git ignores, stays.
+  git(root, "add", "-A", "--", ".", `:!${storyPath()}`);
+  git(root, "commit", "-q", "-m", "DOGGO Stack");
+  git(root, "switch", "-q", "-c", "s-001");
+  git(root, "add", "-A");
+  git(root, "commit", "-q", "-m", "S-001");
+  git(root, "switch", "-q", "main");
+  assert.ok(!existsSync(join(root, storyPath())));
+  assert.equal(startedStory(root), null);
+  const next = runCli(root, ["next"]);
+  assert.equal(next.status, 0, next.stderr);
+  assert.doesNotMatch(next.stdout, /repair|there is no story S-001/);
+  const drafted = runCli(root, ["story", "new", "Another"]);
+  assert.equal(drafted.status, 0, drafted.stderr);
+  assert.match(drafted.stdout, /, story S-002, in Draft\./);
+  // Deleted here and not committed, it is for a person to put right, though another branch holds it.
+  git(root, "switch", "-q", "s-001");
+  git(root, "branch", "-q", "keep");
+  rmSync(join(root, storyPath()));
+  assert.match(runCli(root, ["next"]).stdout, /There is no story S-001/);
+  // Taken out here and committed, it is worked on where another branch holds it, and lost where none does: a commit
+  // that once held it, or the stash, does not count.
+  git(root, "add", "-A");
+  git(root, "commit", "-q", "-m", "no S-001");
+  assert.doesNotMatch(runCli(root, ["next"]).stdout, /There is no story S-001/);
+  git(root, "branch", "-q", "-D", "keep");
+  assert.match(runCli(root, ["next"]).stdout, /There is no story S-001/);
 });

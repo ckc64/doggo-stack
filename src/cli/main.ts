@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { cli, giveCommandsIn, named } from "../core/command.ts";
+import { toldToStop } from "../core/gates.ts";
 import { version } from "../core/version.ts";
 import { doctor } from "./commands/doctor.ts";
 import { gate } from "./commands/gate.ts";
@@ -103,6 +104,17 @@ function projectFolder(from: string): string {
     if (existsSync(join(dir, ".git"))) return dir;
     if (dirname(dir) === dir) return from;
   }
+}
+
+// Sets the exit status that the process ends with. One that was told to stop is ended once what it said is written,
+// and not left to end on its own: as it does that, Node puts back the default handling of each signal, and a stop
+// signal in that moment would end it by the signal and without its status (F-71). Any other ends on its own, since
+// process.exit() can cut off output that is still on its way into a pipe. Either way, what follows a call still runs.
+export function end(status: number): void {
+  process.exitCode = status;
+  if (!toldToStop()) return;
+  const written = (stream: NodeJS.WriteStream) => new Promise<void>((done) => stream.write("", () => done()));
+  void Promise.all([written(process.stdout), written(process.stderr)]).then(() => process.exit(status));
 }
 
 export async function main(argv: string[], io: Io = stdio): Promise<number> {
